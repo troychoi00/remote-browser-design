@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>원격 브라우저 + AI 에이전트 프로덕션 아키텍처 — 인터랙티브 설계</title>
-<meta name="description" content="원격 브라우저 + AI 에이전트 프로덕션 아키텍처 v2.2를 인터랙티브 구성도와 6단계 시나리오로 살펴보는 단일 HTML 설계 문서. Warm Pool, CDP Guard, 3단계 읽기 JS, Nitro Enclave + KMS, 멀티 LLM 라우팅, AWS 인프라, 운영·MCP 고려사항 포함.">
+<meta name="description" content="원격 브라우저 + AI 에이전트 프로덕션 아키텍처 v2.2를 인터랙티브 구성도와 6단계 시나리오로 살펴보는 단일 HTML 설계 문서. Warm Pool, CDP Guard, 3단계 읽기 JS, Nitro Enclave + KMS, 멀티 LLM 라우팅, AWS 인프라, 운영·MCP 고려사항, 쿠버네티스(EKS) 운영 필수 체크 6 포함.">
 <style>
 :root{color-scheme:light;--bg:#f2ebdf;--card:#faf6ef;--stage:#f6efe3;--grid:#e7dcca;--line:#e0d4c0;--ink:#2a251f;--ink2:#4a4238;--mute:#786e60;--pill:#fffaf2;--hi:#d6ebc0;--ok:#3c6a2a;--lav:#ece4f8;--lavln:#d6c8f0;--peach:#f9e2c4;--acc:#2f6fd6;--warn:#b23a26;--warnbg:#fbe3da;--code:#f3ece0;--sec:#7d5fd0;--d1:#d5ebbf;--d2:#bcd9a0;--d3:#a6c886;--o1:#d3e3f6;--o2:#b7cdec;--o3:#9fb9e0;--p1:#e2d7f5;--p2:#ccbdee;--p3:#b8a6e3;--e1:#f8e0a6;--e2:#f0cd7f;--e3:#e4b963;--i1:#d2ece6;--i2:#addbd1;--i3:#88c8bb;--iteal:#1f7a6b;--bandf:#ffffff5c;--zonef:#efe7fba0;--topbg:#f2ebdfe6;--ring:#d6ebc0b3;--req:#e58c4f;--res:#5fae5a;--mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,"D2Coding","Apple SD Gothic Neo","Malgun Gothic",monospace}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#15130f;--card:#1e1b16;--stage:#1a1814;--grid:#27231c;--line:#342e25;--ink:#ece4d6;--ink2:#c9bfae;--mute:#a99e8b;--pill:#25221c;--hi:#3a5230;--ok:#a9d68f;--lav:#2a2440;--lavln:#453b60;--peach:#4a3a22;--acc:#86adff;--warn:#ff9a85;--warnbg:#3a1d17;--code:#14120f;--sec:#a990f0;--d1:#3f5233;--d2:#344529;--d3:#2b3a22;--o1:#33425a;--o2:#2a374c;--o3:#222e40;--p1:#463d5e;--p2:#3b334f;--p3:#312a42;--e1:#5a4a26;--e2:#4b3d1f;--e3:#3f3319;--i1:#25423d;--i2:#1f3935;--i3:#19302c;--iteal:#7fd6c3;--bandf:#ffffff06;--zonef:#2b244060;--topbg:#15130fe6;--ring:#3a5230b3}}
@@ -239,7 +239,7 @@ td b{font-family:var(--mono)}
 <header class="top">
 <a class="brand" href="#flow"><svg viewBox="-44 -40 88 80" aria-hidden="true"><g class="cube k-op"><path class="l" d="M-40 -15L0 7L0 37L-40 15Z"/><path class="r" d="M0 7L40 -15L40 15L0 37Z"/><path class="t" d="M0 -37L40 -15L0 7L-40 -15Z"/></g></svg><span>원격 <em>브라우저</em> 아키텍처</span></a>
 <nav class="tnav" aria-label="섹션">
-<a href="#flow">구성도·시나리오</a><a href="#principles">3원칙·변경</a><a href="#templates">읽기 JS 3단계</a><a href="#prod">프로덕션 보완</a><a href="#aws">AWS·멀티 LLM</a><a href="#ops">운영·MCP</a><a href="#compare">비교·로드맵</a>
+<a href="#flow">구성도·시나리오</a><a href="#principles">3원칙·변경</a><a href="#templates">읽기 JS 3단계</a><a href="#prod">프로덕션 보완</a><a href="#aws">AWS·멀티 LLM</a><a href="#ops">운영·MCP</a><a href="#eks">EKS 운영 체크 6</a><a href="#compare">비교·로드맵</a>
 </nav>
 <button type="button" class="theme" id="theme" aria-label="다크/라이트 모드 전환">◐ 테마</button>
 </header>
@@ -247,13 +247,14 @@ td b{font-family:var(--mono)}
 <div class="shell">
 <aside class="side">
 <nav class="card toc" aria-label="목차">
-<h4>목차 <span>7개 섹션</span></h4>
+<h4>목차 <span>8개 섹션</span></h4>
 <a href="#flow" style="--c:#e9a85b"><i></i>구성도·시나리오</a>
 <a href="#principles" style="--c:#7fb85f"><i></i>3원칙·제거/단순화</a>
 <a href="#templates" style="--c:#9a7fdc"><i></i>읽기 JS 3단계</a>
 <a href="#prod" style="--c:#5f95d6"><i></i>프로덕션 보완</a>
 <a href="#aws" style="--c:#5fb3a8"><i></i>AWS·멀티 LLM</a>
 <a href="#ops" style="--c:#d8708a"><i></i>운영·확장·MCP</a>
+<a href="#eks" style="--c:#b88a2e"><i></i>EKS 운영 체크 6</a>
 <a href="#compare" style="--c:#8f7fd6"><i></i>비교·로드맵</a>
 </nav>
 <div class="card swl" id="swl"><h4>블록 색</h4></div>
@@ -722,6 +723,63 @@ td b{font-family:var(--mono)}
 </div>
 </section>
 
+<section class="card sec" id="eks">
+<h2><i style="--c:#b88a2e"></i>쿠버네티스(EKS) 운영 필수 체크 6</h2>
+<p class="lede">리모트 브라우저를 EKS에 올릴 때 실전에서 발목 잡는 항목입니다. 파드 하나가 곧 브라우저 세션이라는 전제 위에서 리소스·대기 풀·네트워크·프로브·보안 경계·스케일 지표를 점검합니다.</p>
+<div class="two">
+<div class="kcard"><h4><span class="num">1</span>파드 1개 = 브라우저 세션 1개</h4><ul>
+<li><span class="lv m">왜 문제인가</span> Chrome + Xvfb + neko + CDP 워커가 한 파드에 함께 뜹니다. 세션 수명 = 파드 수명입니다.</li>
+<li><span class="lv t">어떻게 설정하는가</span> <code>resources.requests/limits</code>는 필수입니다. 브라우저는 메모리 소비가 큽니다. requests가 없으면 스케줄러가 자리를 못 잡고, limits가 없으면 <b>OOMKilled</b>로 죽습니다.</li>
+<li><span class="lv b">흔한 실수</span> 여러 세션을 한 파드에 몰아넣어 한 세션의 폭주가 전체를 죽입니다.</li>
+</ul></div>
+<div class="kcard"><h4><span class="num">2</span>Warm Pool (대기 파드)</h4><ul>
+<li><span class="lv m">왜 문제인가</span> 세션 요청 시 즉시 매칭돼야 하는데, 파드를 새로 띄우면 첫 화면까지 수십 초가 걸립니다(콜드 스타트).</li>
+<li><span class="lv t">어떻게 설정하는가</span> <b>Karpenter</b>로 노드 프로비저닝(Spot + On-Demand 혼합), <code>PodDisruptionBudget</code> + <code>terminationGracePeriodSeconds</code> + <code>preStop</code>으로 세션이 끊기지 않게 합니다.</li>
+<li><span class="lv b">흔한 실수</span> Warm Pool 없이 HPA만 두고 콜드 스타트를 방치합니다.</li>
+</ul></div>
+<div class="kcard"><h4><span class="num">3</span>WebRTC는 Service/Ingress로 못 받는다</h4><ul>
+<li><span class="lv m">왜 문제인가</span> 화면 스트리밍은 <b>UDP</b>입니다. HTTP 기반 Service/Ingress로는 미디어 트래픽을 받을 수 없습니다.</li>
+<li><span class="lv t">어떻게 설정하는가</span> <b>NLB</b>(또는 별도 퍼블릭 노드) + <b>TURN</b>(coturn)이 필요합니다. WebSocket 폴백은 Ingress(Gateway API)로 가능합니다. NLB/TURN은 퍼블릭 서브넷에 분리해 NAT 경유 비용·병목을 피합니다.</li>
+<li><span class="lv b">흔한 실수</span> HTTP 인그레스만 열어 두고 스트리밍이 계속 실패합니다.</li>
+</ul></div>
+<div class="kcard hi"><h4><span class="num">4</span>프로브 설계 (가장 중요)</h4><ul>
+<li><span class="lv m">왜 문제인가</span> 프로브가 세션 생명줄과 직결됩니다. 잘못 걸면 대기 중 파드가 트래픽을 받거나 살아 있는 세션이 재시작됩니다.</li>
+<li><span class="lv t">어떻게 설정하는가</span>
+<ul style="margin:4px 0 0">
+<li><code>readiness</code> — "트래픽 받을 준비 됐나". 캡차·PASS 인증 대기 중인 파드는 Ready에서 빼야 합니다. 없으면 대기 중 파드로 트래픽이 갑니다.</li>
+<li><code>liveness</code> — "죽었나". 잘못 걸면 살아 있는 세션을 재시작해 사용자 화면이 끊깁니다. 브라우저 워커는 liveness를 느슨하게(또는 startup + readiness 중심으로) 둡니다.</li>
+<li><code>startup</code> — 크롬 부팅이 느리므로 <code>startupProbe</code>로 초기 유예를 확보합니다. <code>failureThreshold × periodSeconds</code>가 세션 길이 상한을 넘기지 않게 합니다.</li>
+</ul></li>
+<li><span class="lv b">흔한 실수</span> liveness에 HTTP 핸들러만 걸어 두고 페이지 로딩 중 오탐 → 무한 재시작.</li>
+</ul></div>
+<div class="kcard"><h4><span class="num">5</span>Secret·평문 경계와 통신 차단</h4><ul>
+<li><span class="lv m">왜 문제인가</span> 워커에 주입된 비밀값은 로그·리플레이에 남기 쉽고, 파드 권한이 넓으면 클러스터 내부와 클라우드 메타데이터까지 열립니다.</li>
+<li><span class="lv t">어떻게 설정하는가</span> Vault/Secret → 워커 주입. <code>Secret</code>은 base64일 뿐이므로 <b>KMS/Enclave</b>로 실제 암호화합니다. 결제·비밀번호 필러(Secret Filler)는 평문이 로그·리플레이에 남지 않게 합니다. <code>NetworkPolicy</code>는 기본 deny + 필요한 egress만 허용하고, 클라우드 메타데이터 주소(<code>169.254.169.254</code>)·내부 관리망은 차단(<b>IMDSv2 강제</b>)합니다.</li>
+<li><span class="lv b">흔한 실수</span> 워커 파드에 클러스터 기본 서비스어카운트·과한 권한을 부여합니다.</li>
+</ul></div>
+<div class="kcard"><h4><span class="num">6</span>스케일 지표는 CPU가 아니라 세션/큐</h4><ul>
+<li><span class="lv m">왜 문제인가</span> HPA를 CPU로 걸면 브라우저는 대기(idle) 상태에서도 CPU를 먹어 스케일이 어긋납니다.</li>
+<li><span class="lv t">어떻게 설정하는가</span> <b>KEDA</b>로 세션 수·대기 큐 길이·활성 WebSocket 수를 지표로 씁니다. <code>ResourceQuota</code>/<code>LimitRange</code>로 네임스페이스 총량 상한을 두고 <b>Budget Cap</b>과 연동합니다.</li>
+<li><span class="lv b">흔한 실수</span> CPU 70% 기준 HPA → 세션 폭주 시 늦게 늘고, 유휴 시 안 줄어 비용 누수가 생깁니다.</li>
+</ul></div>
+</div>
+
+<div class="callout">
+<h4>요약 — 항목 / 설정 대상(K8s 오브젝트) / 놓쳤을 때 증상</h4>
+<div class="tw" style="margin-top:8px"><table>
+<thead><tr><th>항목</th><th>설정 대상 (K8s 오브젝트)</th><th>놓쳤을 때 증상</th></tr></thead>
+<tbody>
+<tr><td><b>1. 파드 = 세션</b></td><td><code>Pod</code> <code>resources</code></td><td>OOMKilled / 스케줄 실패</td></tr>
+<tr><td><b>2. Warm Pool</b></td><td><code>Karpenter</code> · <code>PDB</code></td><td>콜드 스타트 지연</td></tr>
+<tr><td><b>3. WebRTC</b></td><td><code>NLB</code> · <code>TURN</code></td><td>스트리밍 실패</td></tr>
+<tr><td><b>4. 프로브</b></td><td><code>readiness</code> · <code>liveness</code> · <code>startup</code></td><td>세션 끊김 · 무한 재시작</td></tr>
+<tr><td><b>5. 시크릿 · 통신</b></td><td><code>Secret</code> · <code>NetworkPolicy</code> · <code>RBAC</code></td><td>평문 노출 · 권한 남용</td></tr>
+<tr><td><b>6. 스케일</b></td><td><code>KEDA</code> · <code>ResourceQuota</code>/<code>LimitRange</code></td><td>비용 누수 · 지연</td></tr>
+</tbody>
+</table></div>
+</div>
+</section>
+
 <section class="card sec" id="compare">
 <h2><i style="--c:#8f7fd6"></i>상용 서비스 비교 &amp; 도입 로드맵</h2>
 <p class="lede">아래 비교는 2026-12-18 확인 기준, 각 사의 <b>공개 문서·공개 블로그·공개 발표</b>에 명시된 기능과 수치만 정리한 것입니다. 내부 구현을 설명하거나 추정하지 않았고, 기능·기본값·요금은 시점에 따라 달라지므로 도입 전 최신 문서를 다시 확인합니다.</p>
@@ -1103,7 +1161,7 @@ requestAnimationFrame(tick);
 var navs=Array.prototype.slice.call(document.querySelectorAll('.toc a,.tnav a'));
 if(window.IntersectionObserver){
  var secObs=new IntersectionObserver(function(es){for(var i=0;i<es.length;i++){if(es[i].isIntersecting){var id=es[i].target.id;for(var j=0;j<navs.length;j++)navs[j].setAttribute('aria-current',navs[j].getAttribute('href')==='#'+id?'true':'false');}}},{rootMargin:'-30% 0px -60% 0px'});
- ['flow','principles','templates','prod','aws','ops','compare'].forEach(function(id){var el=$(id);if(el)secObs.observe(el);});
+ ['flow','principles','templates','prod','aws','ops','eks','compare'].forEach(function(id){var el=$(id);if(el)secObs.observe(el);});
 }
 
 /* 테마 토글 */

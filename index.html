@@ -274,6 +274,74 @@ td b{font-family:var(--mono)}
 .story .kcard{display:flex;flex-direction:column}
 .story .stepno{font:700 12px var(--mono);color:var(--mute);margin-bottom:2px}
 
+/* 1계층 Enclave·KMS 경계 도식 · 7단계 */
+.ksvg{display:block;width:100%;height:auto}
+.ksvg text{fill:var(--ink);font-family:var(--mono)}
+.ksvg .kt{font-size:12.5px;font-weight:700}
+.ksvg .kt2{font-size:10px;font-weight:500}
+.ksvg .kb{fill:var(--pill);stroke:var(--ink);stroke-width:1.6}
+.ksvg .kb.in{fill:var(--i1)}
+.ksvg .kb.pf{fill:var(--p1);stroke-width:2.6}
+.ksvg .kb.ex{fill:var(--e1)}
+.ksvg .kb.op{fill:var(--o1)}
+.ksvg .kb.host{fill:none;stroke:var(--ink);stroke-width:1.5;stroke-dasharray:7 5}
+.ksvg .kb.box{fill:var(--peach)}
+.ksvg .kl{fill:none;stroke:var(--ink);stroke-width:1.8}
+.ksvg .kl.sec{stroke:var(--sec);stroke-dasharray:6 4}
+.ksvg .klb{font-size:9.5px;font-weight:700;fill:var(--mute)}
+.ksvg .klb.sec{fill:var(--sec)}
+.kflow{display:grid;gap:10px;margin-top:12px}
+.krail{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.krail button{display:flex;gap:6px;align-items:flex-start;text-align:left;background:var(--pill);border:1.4px solid var(--line);border-radius:10px;padding:7px 8px;color:var(--ink);cursor:pointer;font:600 11.5px/1.3 var(--mono);min-height:50px}
+.krail button i{font-style:normal;flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;border:1.3px solid var(--ink);background:var(--card);font:700 11.5px var(--mono)}
+.krail button[aria-pressed=true]{background:var(--hi);border-color:var(--ink);box-shadow:2px 2px 0 var(--ink)}
+.krail button[aria-pressed=true] i{box-shadow:0 0 0 3px var(--ring)}
+.kpanel{background:var(--pill);border:1.5px solid var(--ink);border-radius:14px;padding:14px 16px;box-shadow:3px 3px 0 var(--ink);display:grid;gap:10px}
+.kp-head{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+.kp-num{font:700 12px var(--mono);color:var(--mute)}
+.kp-actor{display:inline-block;font:700 12px var(--mono);padding:1px 10px;border:1.3px solid var(--ink);border-radius:999px;background:var(--lav)}
+.kp-title{margin:0;font:700 18px/1.3 var(--mono)}
+.kp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:8px}
+.kp-cell{background:var(--card);border:1.3px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13.5px;line-height:1.55}
+.kp-cell b,.kp-u b{display:block;font:700 11.5px var(--mono);color:var(--mute);margin-bottom:2px}
+.kp-unseen{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:6px}
+.kp-u{background:var(--warnbg);border:1.3px solid var(--warn);border-radius:9px;padding:6px 9px;font-size:12.5px;line-height:1.45}
+.kp-u b{color:var(--warn)}
+.kp-note{margin:0;font-size:13px;color:var(--mute)}
+.ksteps-nav{display:flex;gap:8px}
+.ksteps-nav .btn{flex:1}.ksteps-nav .btn.p{flex:2}
+.kmatrix td:first-child{white-space:nowrap}
+
+/* ELI5 역할 지도 · 7단계 */
+.scene{display:grid;gap:10px;margin-top:12px}
+.sc-row{display:flex;align-items:stretch;gap:6px}
+.sc-row.noarr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.sc-node{flex:1 1 0;min-width:0;background:var(--pill);border:1.5px solid var(--ink);border-radius:12px;padding:10px 12px;box-shadow:2px 2px 0 var(--ink);transition:opacity .2s,background .2s}
+.sc-node h4{margin:0 0 4px;font:700 14px/1.3 var(--mono);display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px}
+.sc-node h4 small{font:600 11px var(--mono);color:var(--mute)}
+.sc-node p{margin:0;font-size:12.5px;line-height:1.5}
+.sc-io{display:block;margin-top:6px;font:600 11.5px/1.45 var(--mono);color:var(--mute)}
+.sc-arr{flex:none;align-self:center;display:grid;place-items:center;gap:2px;text-align:center;max-width:104px;font:600 11px/1.35 var(--mono);color:var(--mute);padding:0 2px}
+.sc-arr span{display:block;font-size:20px;line-height:1}
+.scene.has-on .sc-node:not(.on){opacity:.32}
+.sc-node.on{background:var(--hi);box-shadow:3px 3px 0 var(--ink)}
+.sc-node[data-role=room]{border-width:2.5px;background:var(--lav)}
+.sc-node[data-role=box]{background:var(--peach)}
+.sc-node[data-role=kms]{background:var(--p1)}
+.sc-node[data-role=dom]{background:var(--e1)}
+.sc-node[data-role=host]{background:var(--o1)}
+.sc-node[data-role=room].on,.sc-node[data-role=box].on,.sc-node[data-role=kms].on,.sc-node[data-role=dom].on,.sc-node[data-role=host].on{background:var(--hi)}
+.sc-cap{margin:2px 2px 0;font-size:12.5px;color:var(--mute)}
+.trip-see{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:6px;margin-top:10px}
+.ts{display:flex;flex-direction:column;gap:1px;border:1.3px solid var(--line);border-radius:9px;padding:6px 9px;font-size:12.5px;line-height:1.4;background:var(--card)}
+.ts b{font:700 12px var(--mono)}
+.ts.no{background:var(--warnbg);border-color:var(--warn)}.ts.no b{color:var(--warn)}
+.ts.warn{background:var(--peach);border-color:var(--ink)}
+.ts.ok{background:var(--hi);border-color:var(--ok)}
+@media(max-width:1040px){.krail{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:720px){.sc-row{flex-direction:column}.sc-row.noarr{grid-template-columns:1fr}.sc-arr{max-width:none;display:flex;gap:6px;align-self:flex-start;padding:2px 4px}.sc-arr span{transform:rotate(90deg)}}
+@media(max-width:560px){.krail{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
 @media(min-width:1280px){.tnav{display:none}.rp{max-height:calc(100vh - 196px);overflow-y:auto;padding:0 2px 4px 0}}
 @media(max-width:1279px){html{scroll-padding-top:188px}.shell{grid-template-columns:minmax(0,1fr)}.side{display:none}.hero{grid-template-columns:minmax(0,1fr)}.rp{position:static;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));align-items:start}.tnav{order:3}}
 @media(max-width:720px){.dg{display:none}.ml{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:12px 10px}.head{padding:16px 18px}.ctl{margin-left:0}.met{flex:1}.hero{gap:12px}.vers button{min-height:52px;font-size:14px}}
@@ -286,14 +354,14 @@ td b{font-family:var(--mono)}
 <header class="top">
 <div class="vers" role="tablist" aria-label="문서 모드">
 <button type="button" role="tab" id="tab-detail" data-view="detail" aria-selected="true" aria-controls="view-detail" tabindex="0">📊 상세 설계 <small>아키텍처 · 4계층 암호화 · 비용 계산기</small></button>
-<button type="button" role="tab" id="tab-eli5" data-view="eli5" aria-selected="false" aria-controls="view-eli5" tabindex="-1">🧒 ELI5 <small>금고 · 가림막 · 전용 지하터널 비유</small></button>
+<button type="button" role="tab" id="tab-eli5" data-view="eli5" aria-selected="false" aria-controls="view-eli5" tabindex="-1">🧒 ELI5 <small>심부름꾼 · 금고 방 · 열쇠 감시원 비유</small></button>
 </div>
 <a class="brand" href="#flow"><svg viewBox="-44 -40 88 80" aria-hidden="true"><g class="cube k-in"><path class="l" d="M-40 -15L0 7L0 37L-40 15Z"/><path class="r" d="M0 7L40 -15L40 15L0 37Z"/><path class="t" d="M0 -37L40 -15L0 7L-40 -15Z"/></g></svg><span>Bedrock <em>원격 브라우저</em></span></a>
 <nav class="tnav" id="tnav-detail" aria-label="상세 섹션">
 <a href="#flow">구성도·시나리오</a><a href="#patterns">Pattern A vs B</a><a href="#layers">4계층 암호화</a><a href="#liveview">화면 공개</a><a href="#cost">비용 계산기</a><a href="#checklist">도입 체크</a>
 </nav>
 <nav class="tnav" id="tnav-eli5" aria-label="ELI5 섹션" hidden>
-<a href="#e-analogy">네 가지 비유</a><a href="#e-trip">비밀번호 여행</a><a href="#e-patterns">두 가지 길</a><a href="#e-cost">돈 이야기</a><a href="#e-summary">한 장 정리</a>
+<a href="#e-analogy">여섯 가지 비유</a><a href="#e-trip">비밀번호 7단계</a><a href="#e-patterns">두 가지 길</a><a href="#e-cost">돈 이야기</a><a href="#e-summary">한 장 정리</a>
 </nav>
 <button type="button" class="theme" id="theme" aria-label="다크/라이트 모드 전환">◐ 테마</button>
 </header>
@@ -452,11 +520,12 @@ td b{font-family:var(--mono)}
 <div class="two">
 <div class="kcard acc-p">
 <h4><span class="num">1</span> 1계층 — LLM 원문 미전송</h4>
-<p><b>AWS KMS CMK</b>로 암호화한 비밀값을 <b>Nitro Enclaves/Secret Filler</b>가 메모리에서만 복호화해 <b>브라우저 DOM에 직접 주입</b>합니다. Bedrock에는 실제 값 대신 <code>{{SECRET_PASSWORD}}</code> 같은 <b>플레이스홀더</b>만 전달합니다.</p>
+<p><b>AWS KMS</b>는 평문을 보관·열람하는 곳이 아닙니다. <b>Enclave 신분증(attestation) 검증</b>과 <b>마스터 키(CMK) 관리</b>만 맡고, <b>Nitro Enclave(Secret Filler)</b>는 디스크·외부 네트워크가 없는 격리 메모리에서만 <b>DEK → 비밀번호</b>를 복호화해 <b>브라우저 DOM에 직접 주입</b>합니다. <b>Bedrock</b>에는 실제 값 대신 <code>{{SECRET_PASSWORD}}</code> 플레이스홀더와 <code>fill_secret</code> 참조만 갑니다.</p>
 <ul>
-<li>복호화 조건: <code>kms:Decrypt</code> + Nitro attestation(PCR0·PCR8) 일치</li>
-<li>LLM은 <code>fill_secret(ref, secretRef)</code> 참조만 다룸 — 값·프롬프트·캐시·로그에 원문 없음</li>
-<li>주입 직후 Filler 버퍼 소거, 도메인 불일치 시 복호화 자체 거절</li>
+<li><b>KMS</b>: <code>kms:Decrypt</code>에 DEK 암호문 + attestation(PCR0·PCR8)만 제출 → 키 정책 일치 시 <b>Enclave 공개키로 재암호화한 DEK</b>만 응답 (비밀번호 원문·암호문 미전송)</li>
+<li><b>Host(워커)</b>: DB/S3의 암호문을 <code>vsock</code>으로 Enclave에 전달만 — 평문·DEK 복호화 값 못 봄</li>
+<li><b>Enclave</b>: 격리 메모리에서만 DEK·비밀번호 복원 → 도메인 일치 검증 → <code>Input.insertText</code> DOM 직접 주입 → 평문 버퍼 즉시 <code>zeroize</code></li>
+<li><b>LLM</b>: <code>fill_secret(ref, secretRef)</code> 참조만 다룸 — 값·프롬프트·캐시·로그·디스크에 원문 0건</li>
 </ul>
 <p class="pilllist sm"><span class="lv p">KMS CMK</span> <span class="lv p">Nitro Enclaves</span> <span class="lv p">Secret Filler</span> <span class="lv p">{{SECRET_PASSWORD}}</span></p>
 </div>
@@ -492,13 +561,97 @@ td b{font-family:var(--mono)}
 </div>
 </div>
 
-<div class="flow"><span>KMS CMK(암호문)</span><span class="arr">→</span><span class="key">Nitro Enclave 복호화</span><span class="arr">→</span><span>브라우저 DOM 직접 주입</span><span class="arr">→</span><span>LLM에는 {{SECRET_PASSWORD}}</span><span class="arr">→</span><span>Guardrails PII/정규식</span><span class="arr">→</span><span class="key">PrivateLink</span><span class="arr">→</span><span>Bedrock</span></div>
+<div class="flow"><span>Bedrock {{SECRET_PASSWORD}}·fill_secret</span><span class="arr">→</span><span>Host: 암호문 + vsock 전달</span><span class="arr">→</span><span class="key">Enclave attestation(PCR0·PCR8)</span><span class="arr">→</span><span>KMS 키 정책 검증·DEK 재암호화</span><span class="arr">→</span><span class="key">Enclave 내부 복호화</span><span class="arr">→</span><span>DOM 직접 주입</span><span class="arr">→</span><span>zeroize</span><span class="arr">→</span><span>LLM엔 완료 메타만</span></div>
+
+<h3 class="sub" id="enclave-steps">1계층 7단계 — KMS · Nitro Enclave · Host 워커 · Bedrock은 각각 무엇을 하는가</h3>
+<p class="lede">역할 경계를 7단계로 나눠 봅니다. <b>KMS는 평문을 보는 곳이 아니고</b>, <b>Nitro Enclave는 디스크·외부 네트워크가 없는 격리 연산 공간</b>, <b>Host(EKS 워커)는 암호문과 vsock을 옮기는 통로</b>, <b>Bedrock은 플레이스홀더와 참조만 다루는 심부름꾼</b>입니다. 단계 버튼을 누르거나 이전/다음으로 넘겨 보세요.</p>
+<div class="tw" style="padding:10px">
+<svg class="ksvg" viewBox="0 0 1010 330" role="img" aria-label="1계층 역할 경계 도식: Bedrock LLM, Host EKS 워커, Nitro Enclave, KMS, DB/S3, 웹사이트 DOM 사이에서 오가는 것과 절대 보지 못하는 것" style="min-width:760px">
+<defs><marker id="ka" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" fill="var(--ink)"/></marker><marker id="kas" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" fill="var(--sec)"/></marker></defs>
+<rect class="kb host" x="268" y="14" width="240" height="302" rx="14"/>
+<text class="kt" x="282" y="38">Host · EKS 워커 (복도)</text>
+<text class="kt2" x="282" y="56">← Bedrock: fill_secret(ref) · 플레이스홀더</text>
+<text class="kt2" x="282" y="74">DB/S3 암호문 → Enclave (vsock)</text>
+<text class="kt2" x="282" y="92">KMS 요청·응답 봉투 중계</text>
+<text class="kt2" x="282" y="110">평문 · DEK 복호화 값 · CMK ✕</text>
+<rect class="kb in" x="14" y="24" width="232" height="112" rx="12"/>
+<text class="kt" x="28" y="48">Bedrock LLM (심부름꾼)</text>
+<text class="kt2" x="28" y="68">{{SECRET_PASSWORD}} · fill_secret</text>
+<text class="kt2" x="28" y="86">비밀번호 원문 ✕ · 플레이스홀더만</text>
+<rect class="kb box" x="14" y="182" width="232" height="118" rx="12"/>
+<text class="kt" x="28" y="206">잠긴 암호 상자 (DB/S3)</text>
+<text class="kt2" x="28" y="226">secretCiphertext + encryptedDEK</text>
+<text class="kt2" x="28" y="244">암호문만 저장 · 평문 0</text>
+<rect class="kb pf" x="532" y="24" width="206" height="272" rx="14"/>
+<text class="kt" x="546" y="48">Nitro Enclave (금고 방)</text>
+<text class="kt2" x="546" y="66">디스크 ✕ · 외부 네트워크 ✕</text>
+<text class="kt2" x="546" y="112">① DEK 복호화 → 비밀번호 복원</text>
+<text class="kt2" x="546" y="134">② 도메인 일치 검증</text>
+<text class="kt2" x="546" y="156">③ Input.insertText DOM 주입</text>
+<text class="kt2" x="546" y="178">④ zeroize → { ok:true }만</text>
+<text class="kt2" x="546" y="220">평문은 방 안 메모리에만</text>
+<rect class="kb in" x="830" y="24" width="166" height="132" rx="12"/>
+<text class="kt" x="844" y="48">KMS (열쇠 감시원)</text>
+<text class="kt2" x="844" y="68">PCR0·PCR8 attestation 검증</text>
+<text class="kt2" x="844" y="86">DEK → Enclave 공개키 재암호화</text>
+<text class="kt2" x="844" y="104">비밀번호 원문 ✕</text>
+<rect class="kb ex" x="800" y="206" width="196" height="106" rx="12"/>
+<text class="kt" x="814" y="230">입력 칸 (DOM)</text>
+<text class="kt2" x="814" y="250">Input.insertText로 쏙</text>
+<text class="kt2" x="814" y="268">비밀번호는 여기 잠깐</text>
+<path class="kl" d="M246 80 L268 80" marker-end="url(#ka)"/>
+<path class="kl" d="M246 240 L532 240" marker-end="url(#ka)"/>
+<text class="klb" x="389" y="232" text-anchor="middle">암호문 + 서명 문서 · vsock</text>
+<path class="kl sec" d="M738 80 L830 80" marker-end="url(#kas)"/>
+<text class="klb sec" x="784" y="72" text-anchor="middle">attestation</text>
+<path class="kl sec" d="M830 112 L738 112" marker-end="url(#kas)"/>
+<text class="klb sec" x="784" y="128" text-anchor="middle">재암호화 DEK</text>
+<path class="kl" d="M738 260 L800 260" marker-end="url(#ka)"/>
+<text class="klb" x="769" y="250" text-anchor="middle">직접 주입</text>
+</svg>
+</div>
+<p class="subtle">KMS로 가는 것은 <code>encryptedDEK</code>와 attestation 문서뿐 — 비밀번호 원문도, 비밀번호가 든 <code>secretCiphertext</code>도 KMS에 도달하지 않습니다. 평문 복원·도메인 검증·DOM 주입·<code>zeroize</code>는 Enclave 안에서만 일어납니다.</p>
+
+<div class="kflow" id="kflow">
+<div class="krail" id="krail" role="group" aria-label="1계층 7단계 선택"></div>
+<div class="kpanel" id="kpanel" aria-live="polite"></div>
+<div class="ksteps-nav"><button type="button" class="btn" id="kprev">← 이전</button><button type="button" class="btn p" id="knext">다음 →</button></div>
+</div>
+
+<h3 class="sub" id="enclave-matrix">한눈에 비교 — 7단계별 실행 주체 · 오가는 것 · 절대 보지 못하는 것</h3>
+<div class="tw"><table class="kmatrix" style="min-width:980px">
+<thead><tr><th>#</th><th>단계</th><th>누가 실행</th><th>무엇이 오가는가</th><th>KMS가 절대 못 봄</th><th>Host(워커)가 절대 못 봄</th><th>Bedrock이 절대 못 봄</th><th>디스크</th></tr></thead>
+<tbody>
+<tr><td><b>1</b></td><td><b>플레이스홀더로 <code>fill_secret</code> 요청</b></td><td>Bedrock LLM (AI)</td><td><code>{{SECRET_PASSWORD}}</code> 프롬프트 · 응답 <code>fill_secret(ref, secretRef)</code> (PrivateLink)</td><td>관여 없음</td><td>비밀번호 원문 (플레이스홀더 지시만 중계)</td><td>비밀번호 원문 (참조 이름만 봄)</td><td>프롬프트·로그에 플레이스홀더·참조만 기록</td></tr>
+<tr><td><b>2</b></td><td><b>암호문을 vsock으로 전달</b></td><td>Host = EKS 워커(부모 EC2)</td><td>DB/S3의 <code>{ secretCiphertext, encryptedDEK }</code> → <code>vsock</code> (Enclave엔 외부 네트워크·디스크 없음)</td><td>관여 없음</td><td>평문·DEK 평문 (암호문만 만짐)</td><td>아무것도 못 봄 (대기)</td><td>이미 암호화된 암호문만 존재</td></tr>
+<tr><td><b>3</b></td><td><b>attestation 생성·서명</b></td><td>Nitro Enclave (격리 메모리)</td><td><code>PCR0</code>(EIF 이미지 해시)·<code>PCR8</code>(서명 인증서)·공개키를 담은 서명 문서</td><td>아직 검증 전 (문서를 받기만)</td><td>서명된 문서 중계만 — 내용 위조·열람 ✕</td><td>못 봄</td><td>저장 안 함 (메모리에서만)</td></tr>
+<tr><td><b>4</b></td><td><b>KMS에 DEK 암호문 + attestation 제출</b></td><td>Nitro Enclave → KMS (Host vsock 프록시 경유)</td><td><code>kms:Decrypt(encryptedDEK, Recipient=attestation)</code> — 비밀번호 원문·<code>secretCiphertext</code> 미전송</td><td>비밀번호 원문·<code>secretCiphertext</code> (받지 않음)</td><td>DEK·평문 (요청 봉투 중계만)</td><td>못 봄</td><td>CloudTrail 호출 메타만</td></tr>
+<tr><td><b>5</b></td><td><b>키 정책 검증 → DEK 재암호화 응답</b></td><td>AWS KMS (CMK)</td><td><code>ImageSha384</code>(PCR0)·PCR8 조건·디버그 EIF 차단 확인 → Enclave 공개키로 재암호화한 DEK만 반환</td><td>비밀번호 원문·<code>secretCiphertext</code> (끝까지 못 봄)</td><td>재암호화된 DEK (봉투 중계만 — 못 풂)</td><td>못 봄</td><td>저장 안 함</td></tr>
+<tr><td><b>6</b></td><td><b>복호화 → 도메인 검증 → DOM 주입</b></td><td>Nitro Enclave (Secret Filler)</td><td>DEK 복호화 → 비밀번호 복원 → 실제 origin 대조 → <code>Input.insertText</code></td><td>평문 (만들지도 받지도 않음)</td><td>평문·DEK (주입 명령만 중계)</td><td>비밀번호·평문 (마스킹 요약만)</td><td>평문 저장 0 · 로그인 구간 녹화 중지</td></tr>
+<tr><td><b>7</b></td><td><b>zeroize → 완료 메타만 반환</b></td><td>Enclave → Host → Bedrock</td><td>평문·DEK 버퍼 즉시 소거 · <code>{ ok:true, ref:"e21" }</code> · 감사 로그</td><td>관여 없음</td><td>평문 (완료 메타만)</td><td>비밀번호 원문 (완료 상태·마스킹 결과만)</td><td>S3 로그·리플레이 평문 0 (SSE-KMS)</td></tr>
+</tbody>
+</table></div>
+
+<div class="callout warn" id="no-kms">
+<h4>KMS를 완전히 빼면? — 순수 Nitro Enclave + 자체 키/HSM(Sealed Key)으로 갈 때 달라지는 단계</h4>
+<p>KMS는 “평문을 보는 곳”이 아니라 <b>attestation 검증과 마스터 키(CMK) 관리</b>를 맡는 곳입니다. KMS를 빼면 4~5단계가 아래처럼 바뀌고, 운영 부담을 직접 가져가야 합니다. <b>대신 평문 복호화·도메인 검증·DOM 주입·zeroize는 그대로 Enclave 안에서만</b> 일어나며, Host·Bedrock·디스크는 여전히 평문을 보지 못합니다.</p>
+<div class="tw"><table style="min-width:760px">
+<thead><tr><th>단계·관심사</th><th>KMS 사용 (현재 설계)</th><th>KMS 없이 순수 Enclave + 자체 키(Sealed Key·HSM·Vault)</th></tr></thead>
+<tbody>
+<tr><td><b>4~5단계: 키 전달</b></td><td>Enclave가 <code>encryptedDEK</code>+attestation 제출 → KMS가 키 정책 검증 후 Enclave 공개키로 재암호화한 DEK 응답</td><td><b>자체 HSM/Vault</b> 또는 <b>Sealed Key</b>에서 키를 풀어 주입. Enclave가 스스로 attestation을 검증하거나 자체 검증 서비스를 직접 운영</td></tr>
+<tr><td><b>재기동 시 키 재주입</b></td><td>Enclave 재기동마다 새 attestation으로 조건부 복호화 — 키 주입이 자동</td><td>Nitro Enclave는 영구 저장소가 없어 <b>매 재기동마다 키를 다시 주입</b>하거나 봉인 키 해제 절차를 직접 운영</td></tr>
+<tr><td><b>키 로테이션</b></td><td>CMK 자동 로테이션 + DEK 재암호화 정책을 KMS·키 정책으로 관리</td><td>마스터 키·DEK <b>로테이션·재암호화·폐기·버전 관리</b>를 직접 설계·구현</td></tr>
+<tr><td><b>장애 복구·감사</b></td><td>리전 관리형 KMS 가용성 + CloudTrail 감사 로그 자동 기록</td><td>노드·Enclave 크래시, AZ 장애 시 <b>키 복구·재배포·이중화</b>와 감사 로그·접근 제어를 직접 운영</td></tr>
+<tr><td><b>선택 기준</b></td><td>표준·운영 부담 최소. 외부 키 서비스를 쓸 수 있는 일반 환경에 권장</td><td>외부 키 서비스 불가·망 분리 규제, 이미 자체 HSM/Vault 보유 시. <b>운영·책임 부담이 커짐</b></td></tr>
+</tbody>
+</table></div>
+</div>
 
 <h3 class="sub">계층별 위협·구현·검증</h3>
 <div class="tw"><table style="min-width:780px">
 <thead><tr><th>계층</th><th>막는 위협</th><th>핵심 구현</th><th>이 계층이 뚫리면</th><th>검증 방법</th></tr></thead>
 <tbody>
-<tr><td><b>1계층</b><br>LLM 원문 미전송</td><td>프롬프트·로그·캐시로 비밀번호 유출, 모델 제공사 전달</td><td>KMS CMK + Nitro attestation 조건부 복호화, Secret Filler DOM 직접 주입, <code>{{SECRET_PASSWORD}}</code></td><td>2계층 PrivateLink가 있어도 모델 입력에 원문이 실림</td><td>Bedrock 요청 본문에 플레이스홀더만 있는지 CI 검사, 감사 로그에 원문 0건</td></tr>
+<tr><td><b>1계층</b><br>LLM 원문 미전송</td><td>프롬프트·로그·캐시로 비밀번호 유출, 모델 제공사 전달</td><td>KMS(평문 미수신)는 attestation 조건부 <b>DEK 재암호화</b>만, Host는 암호문 <code>vsock</code> 전달만, Enclave 안에서만 복호화·Secret Filler DOM 직접 주입, <code>{{SECRET_PASSWORD}}</code></td><td>2계층 PrivateLink가 있어도 모델 입력에 원문이 실림</td><td>Bedrock 요청 본문에 플레이스홀더만 있는지 CI 검사, KMS 요청에 <code>secretCiphertext</code>·평문 미포함 검사, 감사 로그에 원문 0건</td></tr>
 <tr><td><b>2계층</b><br>네트워크 격리</td><td>VPC 밖에서 탈취한 자격증명으로 Bedrock 호출, 인터넷 경유</td><td>PrivateLink <code>bedrock-runtime</code> VPCE + IAM <code>aws:SourceVpce</code> 조건 + 엔드포인트 정책</td><td>1계층이 플레이스홀더만 보내도 호출 경로를 통제 못 함</td><td>VPC 밖 호출 거부 테스트, VPC Flow Logs·CloudTrail 확인</td></tr>
 <tr><td><b>3계층</b><br>화면·DOM PII 마스킹</td><td>카드·주민번호가 DOM 요약·스크린샷·LLM 입력·응답에 노출</td><td>워커 셀렉터 1차 마스킹 + Guardrails PII 필터 + 무료 정규식/금칙어</td><td>4계층 저장 암호화가 있어도 평문이 LLM·화면 요약에 남음</td><td>민감 셀렉터 마스킹 회귀 테스트, Guardrails 차단 로그, 스크린샷 검수</td></tr>
 <tr><td><b>4계층</b><br>저장·로그·리플레이</td><td>S3·캐시·세션 녹화에서 민감정보 유출, 백업·리플레이 유출</td><td>S3 SSE-KMS, ElastiCache TLS+KMS, 핸드오버 구간 녹화 중지·비녹화 프로필</td><td>앞 계층을 통과한 정보가 영구 저장소에 남음</td><td>KMS 키 정책 감사, 핸드오버 구간 녹화 0건, 버킷 암호화 설정 점검</td></tr>
@@ -673,6 +826,7 @@ td b{font-family:var(--mono)}
 <div class="ckwrap">
 <label class="ck"><input type="checkbox" data-ck="kms-attest"><span><b>KMS 키 정책</b> — CMK Decrypt에 Nitro attestation(PCR0·PCR8) 조건, 디버그 EIF(PCR0=0) 차단</span></label>
 <label class="ck"><input type="checkbox" data-ck="placeholder"><span><b>플레이스홀더</b> — Bedrock 요청·로그에 <code>{{SECRET_PASSWORD}}</code>만 전달(원문 0건 CI 검사)</span></label>
+<label class="ck"><input type="checkbox" data-ck="kms-input-min"><span><b>KMS 입력 최소화</b> — KMS에는 <code>encryptedDEK</code> + <code>attestation</code>만. 비밀번호 원문·<code>secretCiphertext</code> 미전송(호출 파라미터 CI 검사)</span></label>
 <label class="ck"><input type="checkbox" data-ck="filler-domain"><span><b>Secret Filler</b> — 프레임 실제 도메인 검사 후 DOM 직접 주입, 사용 직후 버퍼 소거</span></label>
 <label class="ck"><input type="checkbox" data-ck="dom-mask"><span><b>워커 1차 마스킹</b> — <code>input[type=password]</code>·<code>autocomplete^=cc-</code>·민감 셀렉터 제거</span></label>
 <label class="ck"><input type="checkbox" data-ck="guardrails"><span><b>Bedrock Guardrails</b> — PII 필터 + 무료 정규식/금칙어 필터를 입력·출력 양쪽에 적용</span></label>
@@ -705,7 +859,7 @@ td b{font-family:var(--mono)}
 <li>AWS — <a href="https://docs.aws.amazon.com/kms/latest/developerguide/conditions-nitro-enclave.html">KMS condition keys for Nitro Enclaves</a> · <a href="https://docs.aws.amazon.com/enclaves/latest/user/kms.html">Cryptographic attestation with AWS KMS</a> · <a href="https://aws.amazon.com/vpc/pricing/">VPC 요금(NAT Gateway)</a></li>
 </ul></div>
 
-<p class="foot">구성도의 블록·단계·움직이는 점은 설명을 위한 추상화이며 실제 배포 구조와 다를 수 있습니다. 본 문서는 공개 문서와 일반적인 프로덕션 패턴을 기반으로 한 설계 제안이고, 단가는 2026-12 기준 출발점이므로 도입 전 최신 요금표·문서로 재확인합니다. · Bedrock 원격 브라우저 아키텍처 · 2026-12-21</p>
+<p class="foot">구성도의 블록·단계·움직이는 점은 설명을 위한 추상화이며 실제 배포 구조와 다를 수 있습니다. 본 문서는 공개 문서와 일반적인 프로덕션 패턴을 기반으로 한 설계 제안이고, 단가는 2026-12 기준 출발점이므로 도입 전 최신 요금표·문서로 재확인합니다. · Bedrock 원격 브라우저 아키텍처 · 2026-12-22</p>
 </section>
 </main>
 </div>
@@ -716,17 +870,20 @@ td b{font-family:var(--mono)}
 <aside class="side">
 <nav class="card toc" aria-label="ELI5 목차">
 <h4>ELI5 목차 <span>5개 섹션</span></h4>
-<a href="#e-analogy" style="--c:#9a7fdc"><i></i>① 네 가지 비유</a>
-<a href="#e-trip" style="--c:#7fb85f"><i></i>② 비밀번호 여행</a>
+<a href="#e-analogy" style="--c:#9a7fdc"><i></i>① 여섯 가지 비유</a>
+<a href="#e-trip" style="--c:#7fb85f"><i></i>② 비밀번호 7단계</a>
 <a href="#e-patterns" style="--c:#5f95d6"><i></i>③ 두 가지 길</a>
 <a href="#e-cost" style="--c:#e9a85b"><i></i>④ 돈 이야기</a>
 <a href="#e-summary" style="--c:#5fb3a8"><i></i>⑤ 한 장 정리</a>
 </nav>
 <div class="card swl"><h4>이 비유에서</h4>
-<div><i style="--c:var(--p1)"></i>금고 = KMS + Nitro Enclave</div>
+<div><i style="--c:var(--d1)"></i>심부름꾼 = AI/Bedrock</div>
+<div><i style="--c:var(--p1)"></i>금고 방 = Nitro Enclave (창문·기록장 없음)</div>
+<div><i style="--c:var(--p1)"></i>열쇠 감시원 = KMS (신분증 검사만)</div>
+<div><i style="--c:var(--i1)"></i>입력 칸 = 웹사이트 DOM</div>
+<div><i style="--c:var(--o1)"></i>잠긴 암호 상자 = DB/S3 (암호문)</div>
 <div><i style="--c:var(--e1)"></i>가림막 = DOM 마스킹 + Guardrails</div>
 <div><i style="--c:var(--i1)"></i>지하터널 = PrivateLink</div>
-<div><i style="--c:var(--o1)"></i>잠긴 서류함 = S3/ElastiCache + KMS</div>
 </div>
 </aside>
 
@@ -735,22 +892,36 @@ td b{font-family:var(--mono)}
 <div class="crumb">ELI5 가이드 / Bedrock 원격 브라우저 아키텍처</div>
 <div class="htop">
 <h1>Bedrock 원격 브라우저,<br>금고·가림막·지하터널로 이해하기</h1>
-<div class="chips"><span class="chip" style="--c:var(--p1)">비유 4개</span><span class="chip" style="--c:var(--d1)">따라가기 4단계</span><span class="chip" style="--c:var(--i1)">숫자는 상세 탭과 동일</span></div>
+<div class="chips"><span class="chip" style="--c:var(--p1)">역할 비유 6개</span><span class="chip" style="--c:var(--d1)">따라가기 7단계</span><span class="chip" style="--c:var(--i1)">숫자는 상세 탭과 동일</span></div>
 </div>
-<p class="lead">AI 비서가 대신 웹사이트를 써 준다고 상상해 보세요. <b>비밀번호는 AI에게 주지 않고 금고에서 브라우저로 바로</b> 보내요. AI가 읽는 화면에는 <b>가림막</b>을 씌우고, Bedrock으로 갈 때는 <b>우리 회사 전용 지하터널</b>만 써요. 기록은 <b>잠긴 서류함</b>에 넣고, 비밀번호를 넣는 순간에는 <b>카메라(녹화)를 꺼요</b>.</p>
+<p class="lead">AI 비서가 대신 웹사이트를 써 준다고 상상해 보세요. <b>비밀번호는 AI에게 주지 않고 금고 방에서 브라우저 입력 칸으로 바로</b> 보내요. 금고 방(Enclave)과 열쇠 감시원(KMS)은 하는 일이 완전히 달라요 — 열쇠 감시원은 <b>신분증 검사와 열쇠 봉투</b>만 하고, 비밀번호는 본 적이 없어요. AI가 읽는 화면에는 <b>가림막</b>을 씌우고, Bedrock으로 갈 때는 <b>우리 회사 전용 지하터널</b>만 써요. 기록은 <b>잠긴 서류함</b>에 넣고, 비밀번호를 넣는 순간에는 <b>카메라(녹화)를 꺼요</b>.</p>
 <p class="note">초등학생에게 설명하듯 쉽게 쓴 버전입니다. 가격·설정 숫자는 상세 탭과 같으며, 자세한 표와 출처는 상세 탭에 있어요.</p>
 </div>
 
 <section class="card sec" id="e-analogy">
-<h2><i style="--c:#9a7fdc"></i>① 네 가지 비유 — 금고 · 가림막 · 전용 지하터널 · 잠긴 서류함</h2>
-<p class="lede">이 네 가지만 기억하면 Bedrock 원격 브라우저 보안의 뼈대가 잡혀요.</p>
+<h2><i style="--c:#9a7fdc"></i>① 여섯 가지 비유 — 심부름꾼 · 금고 방 · 열쇠 감시원 · 가림막 · 전용 지하터널 · 잠긴 서류함</h2>
+<p class="lede">금고 방(Enclave)과 열쇠 감시원(KMS)은 하는 일이 완전히 달라요. 이 여섯 가지만 기억하면 Bedrock 원격 브라우저 보안의 뼈대가 잡혀요.</p>
 <div class="kcards">
+<div class="kcard acc-d">
+<span class="emo" aria-hidden="true">🤖</span>
+<h4>심부름꾼 — AI · Bedrock</h4>
+<p>심부름꾼(AI)은 시키는 일만 해요. “비밀번호 칸 <b>[e21]</b>에 <code>{{SECRET_PASSWORD}}</code>를 넣어 줘”라는 <b>쪽지(fill_secret)</b>만 만들어요. 진짜 비밀번호는 알지 못해요.</p>
+<p class="pilllist sm"><span class="lv p">Bedrock LLM</span> <span class="lv p">{{SECRET_PASSWORD}}</span> <span class="lv p">fill_secret</span></p>
+<p class="subtle">실제로는: LLM은 <code>fill_secret(ref, secretRef)</code> 참조만 다루고, 프롬프트·캐시·로그에도 원문이 없습니다.</p>
+</div>
 <div class="kcard acc-p">
-<span class="emo" aria-hidden="true">🔐</span>
-<h4>금고 — 비밀번호는 금고 안에서만</h4>
-<p>비밀번호는 <b>금고</b>에 잠겨 있어요. 심부름꾼(AI)은 “비밀번호 칸 [e21]에 넣어 줘”라는 <b>쪽지</b>만 받아요. 금고 주인이 <b>신분증(attestation)</b>을 보여 줄 때만 KMS가 열쇠를 빌려주고, 꺼낸 비밀번호는 브라우저 칸에 <b>바로 쏙</b> 넣은 뒤 잊어버려요.</p>
-<p class="pilllist sm"><span class="lv p">KMS CMK</span> <span class="lv p">Nitro Enclave</span> <span class="lv p">Secret Filler</span></p>
-<p class="subtle">실제로는: KMS attestation 조건부 복호화 → DOM 직접 주입 → Bedrock에는 <code>{{SECRET_PASSWORD}}</code>만.</p>
+<span class="emo" aria-hidden="true">🏦</span>
+<h4>금고 방 — Nitro Enclave (창문·기록장 없음)</h4>
+<p><b>창문도, 기록장도, 바깥 전화도 없는 방</b>이에요. 잠긴 암호 상자를 방 안에서만 열어 비밀번호를 꺼내고, 입력 칸에 바로 쏙 넣은 뒤 잊어버려요.</p>
+<p class="pilllist sm"><span class="lv p">Nitro Enclave</span> <span class="lv p">PCR0·PCR8</span> <span class="lv p">Input.insertText</span> <span class="lv p">zeroize</span></p>
+<p class="subtle">실제로는: 디스크·외부 네트워크 없이 <code>vsock</code>으로만 부모와 통신. Enclave 메모리에서만 복호화·DOM 주입·소거.</p>
+</div>
+<div class="kcard acc-i">
+<span class="emo" aria-hidden="true">🪪</span>
+<h4>열쇠 감시원 — KMS (신분증 검사만)</h4>
+<p>금고 방이 내민 <b>신분증(PCR0·PCR8)</b>이 명단과 맞는지 보고, <b>열쇠(DEK)</b>를 금고 방 전용 봉투(공개키)에 다시 싸서 건네줘요. 비밀번호도, 잠긴 암호 상자도 받지 않아요.</p>
+<p class="pilllist sm"><span class="lv t">KMS CMK</span> <span class="lv t">attestation</span> <span class="lv t">DEK 재암호화</span> <span class="lv t">kms:Decrypt</span></p>
+<p class="subtle">실제로는: <code>kms:RecipientAttestation:ImageSha384</code>(PCR0)·PCR8 조건 검증 후 Enclave 공개키로 재암호화한 DEK만 응답.</p>
 </div>
 <div class="kcard acc-e">
 <span class="emo" aria-hidden="true">🙈</span>
@@ -768,19 +939,34 @@ td b{font-family:var(--mono)}
 </div>
 <div class="kcard acc-o">
 <span class="emo" aria-hidden="true">🗄️</span>
-<h4>잠긴 서류함과 카메라 끄기</h4>
-<p>모든 기록은 <b>잠긴 서류함</b>(S3·ElastiCache + KMS)에만 넣어요. 비밀번호를 넣거나 결제하는 <b>핸드오버 순간</b>에는 <b>카메라(세션 녹화)를 꺼요</b>. 나중에 지우는 게 아니라 처음부터 찍지 않아요.</p>
+<h4>잠긴 서류함·암호 상자와 카메라 끄기</h4>
+<p>비밀번호는 <b>잠긴 암호 상자</b>(DB/S3)에 암호문으로만, 모든 기록은 <b>잠긴 서류함</b>(S3·ElastiCache + KMS)에만 넣어요. 비밀번호를 넣거나 결제하는 <b>핸드오버 순간</b>에는 <b>카메라(세션 녹화)를 꺼요</b>. 나중에 지우는 게 아니라 처음부터 찍지 않아요.</p>
 <p class="pilllist sm"><span class="lv">S3 SSE-KMS</span> <span class="lv">ElastiCache</span> <span class="lv">녹화 중지</span></p>
 <p class="subtle">실제로는: KMS CMK로 S3·녹화·캐시 암호화, 로그인·결제 구간 <code>recording.pause</code>.</p>
 </div>
 </div>
-<div class="flow"><span>🔐 금고에서 꺼내</span><span class="arr">→</span><span class="key">브라우저에 바로</span><span class="arr">→</span><span>🙈 가림막</span><span class="arr">→</span><span>🚇 전용 지하터널</span><span class="arr">→</span><span>Bedrock</span><span class="arr">→</span><span>🗄️ 잠긴 서류함</span></div>
+<div class="flow"><span>🤖 심부름꾼은 쪽지만</span><span class="arr">→</span><span class="key">🏦 금고 방에서만 열고</span><span class="arr">→</span><span>⌨️ 입력 칸에 바로</span><span class="arr">→</span><span>🪪 열쇠 감시원은 신분증만</span><span class="arr">→</span><span>🙈 가림막</span><span class="arr">→</span><span>🚇 전용 지하터널</span><span class="arr">→</span><span>Bedrock</span><span class="arr">→</span><span>🗄️ 잠긴 서류함</span></div>
 </section>
 
 <section class="card sec" id="e-trip">
-<h2><i style="--c:#7fb85f"></i>② 비밀번호가 여행하는 길 — 버튼을 눌러 따라가 보세요</h2>
-<p class="lede">AI가 “로그인해 줘”라고 했을 때 비밀번호가 실제로 어디를 지나가는지 네 단계로 보여 줄게요.</p>
-<div class="tabs" role="group" aria-label="비밀번호 여행 단계" id="etrip-tabs"></div>
+<h2><i style="--c:#7fb85f"></i>② 비밀번호가 여행하는 7단계 — 추상화 시나리오 도식</h2>
+<p class="lede">AI가 “로그인해 줘”라고 했을 때 비밀번호가 어디를 지나가는지 7단계로 따라가 보세요. <b>단계 버튼</b>을 누르거나 <b>이전/다음</b>으로 넘기면 아래 역할 지도에서 지금 움직이는 역할만 밝아져요.</p>
+<div class="scene" id="escene" aria-label="역할 지도: 심부름꾼, 금고 방, 입력 칸, 잠긴 암호 상자, 열쇠 감시원, 복도">
+<div class="sc-row">
+<div class="sc-node" data-role="ai"><h4>🤖 심부름꾼 <small>AI · Bedrock</small></h4><p>쪽지에 <code>{{SECRET_PASSWORD}}</code>와 <code>fill_secret</code>만 적어요. 진짜 비밀번호는 몰라요.</p><span class="sc-io">→ 보내는 것: 지시 쪽지(플레이스홀더)</span></div>
+<div class="sc-arr" aria-hidden="true"><span>→</span>쪽지 · fill_secret</div>
+<div class="sc-node" data-role="room"><h4>🏦 금고 방 <small>Nitro Enclave</small></h4><p>창문 ✕ · 기록장 ✕ · 디스크 ✕ · 바깥 전화 ✕. 방 안에서만 상자를 열고 입력 칸에 바로 넣어요.</p><span class="sc-io">↔ 열쇠 감시원: 신분증 / 열쇠 봉투(DEK)</span></div>
+<div class="sc-arr" aria-hidden="true"><span>→</span>DOM 직접 주입</div>
+<div class="sc-node" data-role="dom"><h4>⌨️ 입력 칸 <small>웹사이트 DOM</small></h4><p>비밀번호를 넣는 진짜 칸이에요. 금고 방에서 <code>Input.insertText</code>로 바로 쏙 들어와요.</p><span class="sc-io">← 받는 것: 비밀번호 평문(주입 순간만)</span></div>
+</div>
+<div class="sc-row noarr">
+<div class="sc-node" data-role="box"><h4>🗄️ 잠긴 암호 상자 <small>DB/S3</small></h4><p>비밀번호를 잠근 <b>암호문</b>만 보관해요. 열쇠(DEK)도 KMS에서 한 번 더 잠가 둬요.</p><span class="sc-io">→ 내보내는 것: secretCiphertext + encryptedDEK</span></div>
+<div class="sc-node" data-role="kms"><h4>🪪 열쇠 감시원 <small>KMS</small></h4><p>신분증(PCR0·PCR8)과 키 정책만 검사해요. 비밀번호는 끝까지 안 봐요.</p><span class="sc-io">→ 돌려주는 것: 금고 방 공개키로 다시 싼 열쇠(DEK)</span></div>
+<div class="sc-node" data-role="host"><h4>🚶 복도 <small>Host · EKS 워커</small></h4><p>문 앞까지 심부름만 해요. 암호문·서명된 신분증·봉투만 옮기고 평문은 못 봐요.</p><span class="sc-io">↔ 오가는 것: 암호문(vsock) · KMS 요청/응답 봉투</span></div>
+</div>
+<p class="sc-cap">※ 두 번째 줄은 주변 역할이에요 — 실제 이동은 <b>잠긴 암호 상자 → 복도(Host) → 금고 방</b>, <b>금고 방 ↔ 열쇠 감시원</b> 순서로 일어나요. 아래 단계별 카드에서 확인하세요.</p>
+</div>
+<div class="tabs" role="group" aria-label="비밀번호 여행 7단계" id="etrip-tabs"></div>
 <div class="trip">
 <div class="tripbox" id="etrip-box" aria-live="polite"></div>
 <div class="tripnav"><button type="button" class="btn" id="etrip-prev">← 이전</button><button type="button" class="btn p" id="etrip-next">다음 →</button></div>
@@ -834,7 +1020,7 @@ td b{font-family:var(--mono)}
 <section class="card sec" id="e-summary">
 <h2><i style="--c:#5fb3a8"></i>⑤ 한 장 정리 — 이것만 기억하면 돼요</h2>
 <div class="kcards">
-<div class="kcard"><h4><span class="num">1</span> 비밀번호는 AI에게 주지 않는다</h4><p>금고(KMS + Nitro Enclave)에서 꺼내 브라우저에 바로 넣고, AI에는 <code>{{SECRET_PASSWORD}}</code> 쪽지만.</p></div>
+<div class="kcard"><h4><span class="num">1</span> 비밀번호는 AI에게 주지 않는다</h4><p>금고 방(Enclave)에서 방 안에서만 열어 입력 칸에 바로 넣어요. 열쇠 감시원(KMS)은 신분증 검사와 열쇠 봉투만. AI에는 <code>{{SECRET_PASSWORD}}</code> 쪽지만.</p></div>
 <div class="kcard"><h4><span class="num">2</span> 가림막은 두 겹</h4><p>워커가 먼저 가리고(<code>input[type=password]</code>·민감 셀렉터), Bedrock Guardrails가 한 번 더.</p></div>
 <div class="kcard"><h4><span class="num">3</span> Bedrock은 전용 지하터널로만</h4><p>PrivateLink + <code>aws:SourceVpce</code>. 인터넷 도로를 안 쓰고, 모델 학습에도 쓰지 않아요.</p></div>
 <div class="kcard"><h4><span class="num">4</span> 화면 공개는 세 가지 약속</h4><p>본인 세션 확인 + 짧은 TTL 티켓 · 핸드오버 중 녹화 끄기 · VPC 사설 서브넷·NAT·모바일 지연 실측.</p></div>
@@ -842,7 +1028,7 @@ td b{font-family:var(--mono)}
 <div class="kcard hi"><h4><span class="num">6</span> 두 길 중 고르기</h4><p>금융·결제·한국 사이트는 <b>Pattern A</b>, 빠른 PoC·일반 웹은 <b>Pattern B</b>. 섞어 써도 돼요.</p></div>
 </div>
 <p style="margin-top:14px"><button type="button" class="btn p" data-goto="detail">📊 상세 설계 탭에서 전체 구조·계산기 보기</button></p>
-<p class="foot">이 문서는 2026-12 기준 공개 문서·단가를 바탕으로 한 설계 제안입니다. 실제 도입 전에는 최신 AWS 문서와 요금표를 다시 확인하세요. · Bedrock 원격 브라우저 아키텍처 ELI5 · 2026-12-21</p>
+<p class="foot">이 문서는 2026-12 기준 공개 문서·단가를 바탕으로 한 설계 제안입니다. 실제 도입 전에는 최신 AWS 문서와 요금표를 다시 확인하세요. · Bedrock 원격 브라우저 아키텍처 ELI5 · 2026-12-22</p>
 </section>
 </main>
 </div>
@@ -1025,16 +1211,16 @@ var DET={
   ['본인 검증','로그인 사용자와 <code>sessionId</code> 소유자를 대조한 뒤 짧은 TTL의 1회용 중계 티켓을 발급합니다. Origin/Sec-WebSocket 검증을 붙입니다.'],
   ['전송','Pattern A: WebRTC(NLB 퍼블릭 2AZ + coturn/TURN) + WebSocket 폴백. Pattern B: 443 WebSocket Live View — UDP 차단망에서도 상대적으로 통과가 쉽습니다.'],
   ['녹화 중지','사람에게 제어권을 넘기는 핸드오버 구간에는 세션 녹화를 일시중지하도록 워커/저장소에 신호를 보냅니다.']]},
- worker:{z:'op',t:'EKS 워커 · Pattern A',s:'Playwright + CDP Guard · DOM 마스킹 1차 · Secret Filler 호출',r:[
-  ['역할','Playwright/Chromium을 실행하고 CDP Guard를 통과한 명령만 수행합니다. DOM 요약·읽기 전용 JS 템플릿·스크린샷을 만들고, 비밀번호 입력은 <code>fill_secret(ref)</code>로 Filler에 맡깁니다.'],
+ worker:{z:'op',t:'EKS 워커 · Pattern A (Host)',s:'Playwright + CDP Guard · DOM 마스킹 1차 · Host로서 암호문을 vsock으로 전달',r:[
+  ['역할','<b>Host(부모 EC2) 역할</b>: Playwright/Chromium을 실행하고 CDP Guard를 통과한 명령만 수행합니다. DOM 요약·읽기 전용 JS 템플릿·스크린샷을 만들고, <code>fill_secret(ref)</code>를 받으면 DB/S3의 암호문(<code>secretCiphertext</code>+<code>encryptedDEK</code>)을 <code>vsock</code>으로 Enclave에 전달만 합니다 — 평문·DEK는 복호화하지 못합니다.'],
   ['마스킹','브라우저 밖으로 내보내기 전에 <code>input[type=password]</code>·<code>autocomplete^=cc-</code>·민감 셀렉터를 1차 마스킹합니다. 화면 캡처에서도 민감 영역을 제거합니다.'],
   ['LLM 연결','관측 요약과 함께 <code>{{SECRET_PASSWORD}}</code> 플레이스홀더만 LLM 게이트웨이로 보냅니다. 응답은 <code>browser-action/v1</code> 스키마로 검증합니다.'],
-  ['경계','임의 JS·쿠키·비밀번호 평문 열람 금지. Warm Pool·Karpenter Spot 혼합·프로브·KEDA 스케일은 기존 EKS 운영 체크 6을 따릅니다.']]},
- enclave:{z:'pf',t:'Nitro Enclave + Secret Filler',s:'KMS attestation 조건부 복호화 → 브라우저 DOM 직접 주입',r:[
-  ['격리','AWS Nitro Enclave(EIF, 측정 이미지)가 비밀값 복호화와 주입을 담당합니다. 네트워크·디스크 없이 vsock으로만 부모와 통신합니다.'],
-  ['KMS','시작 시 attestation 문서(PCR0·PCR8)를 발급해 <code>kms:Decrypt</code>에 첨부합니다. KMS 키 정책의 <code>kms:RecipientAttestation:ImageSha384</code>·PCR8 조건과 일치할 때만 복호화합니다.'],
-  ['주입','LLM은 <code>fill_secret(ref, secretRef)</code>만 제안 → Filler가 최상위/iframe의 실제 도메인을 금고 항목과 대조 → 일치할 때만 <code>Input.insertText</code>로 DOM에 직접 주입 → 버퍼 즉시 소거.'],
-  ['경계','평문은 Enclave 메모리에만 잠깐 존재합니다. LLM·로그·리플레이·화면 요약에는 <code>{ ok:true }</code>만 남습니다. 디버그 EIF(PCR0=0) 정책은 금지하고 On-Demand <code>broker</code> 노드를 2AZ에 둡니다.']]},
+  ['경계','임의 JS·쿠키·비밀번호 평문 열람 금지. Enclave 밖에서는 평문·DEK 복호화 값이 존재하지 않습니다. Warm Pool·Karpenter Spot 혼합·프로브·KEDA 스케일은 기존 EKS 운영 체크 6을 따릅니다.']]},
+ enclave:{z:'pf',t:'Nitro Enclave + Secret Filler',s:'디스크·네트워크 없는 격리 메모리 · attestation → DEK 복호화 → DOM 직접 주입',r:[
+  ['격리','AWS Nitro Enclave(EIF, 측정 이미지) — 디스크·외부 네트워크가 없는 격리 메모리. 부모(Host)와는 <code>vsock</code>으로만 통신합니다.'],
+  ['KMS','부팅 시 측정된 attestation 문서(PCR0=이미지 해시, PCR8=서명 인증서, Enclave 공개키)를 생성·서명해 <code>kms:Decrypt</code>에 첨부합니다. KMS는 키 정책 일치 시 <b>Enclave 공개키로 재암호화한 DEK</b>만 돌려줍니다 — 비밀번호 원문·<code>secretCiphertext</code>는 KMS로 보내지 않습니다.'],
+  ['주입','Enclave 안에서 DEK 복호화 → 비밀번호 복원 → 최상위/iframe 실제 도메인 대조 → 일치할 때만 <code>Input.insertText</code>로 DOM 직접 주입 → 평문 버퍼 즉시 <code>zeroize</code>.'],
+  ['경계','평문은 Enclave 메모리에만 잠깐 존재합니다. Host·KMS·Bedrock·로그·리플레이·화면 요약에는 평문이 없고 <code>{ ok:true }</code> 메타만 남습니다. 디버그 EIF(PCR0=0) 정책은 금지하고 On-Demand <code>broker</code> 노드를 2AZ에 둡니다.']]},
  agentcore:{z:'in',t:'AgentCore Browser · Pattern B',s:'서울 리전(ap-northeast-2) VPC 모드 · apne2-az1~3 Private Subnet',r:[
   ['역할','AWS 관리형 브라우저 세션. 서울 리전 VPC 모드에서 <code>apne2-az1~3</code> Private Subnet에 배치하고 NAT Gateway로 공용 인터넷에 나갑니다.'],
   ['화면','Live View WebSocket(<code>ConnectBrowserLiveViewStream</code>, SigV4 사전 서명 URL, AWS DCV 기반). 자동화는 별도 WebSocket 스트리밍 API로 연결합니다.'],
@@ -1058,12 +1244,12 @@ var DET={
  bedrock:{z:'in',t:'Amazon Bedrock',s:'Claude Sonnet 5.5 · Haiku 5.5 · 모델 학습·제공사 공유 없음',r:[
   ['모델','Claude Sonnet 5.5 글로벌: 입력 $2 / 출력 $10 / 캐시 읽기 $0.10 per 1M. Claude Haiku 5.5: 입력 $0.10 / 출력 $0.50 per 1M. 리전 내 고정 라우팅 시 +10%.'],
   ['경로','VPC 인터페이스 엔드포인트 <code>com.amazonaws.ap-northeast-2.bedrock-runtime</code>로 사설 연결합니다. IAM <code>aws:SourceVpce</code> 조건으로 승인된 엔드포인트 외 호출을 거부합니다.'],
-  ['데이터','입력·출력을 기초 모델 학습에 사용하거나 모델 제공사와 공유하지 않습니다(설계 전제). 도입 전 최신 데이터 처리 약관·리전·로깅 정책을 재확인합니다.'],
+  ['데이터','입력·출력을 기초 모델 학습에 사용하거나 모델 제공사와 공유하지 않습니다(설계 전제). 비밀번호는 플레이스홀더·참조로만 다루므로 요청·응답·캐시에 원문이 없습니다. 도입 전 최신 데이터 처리 약관·리전·로깅 정책을 재확인합니다.'],
   ['비용','호출 로그는 S3로 보내 KMS CMK(SSE-KMS)로 암호화합니다. 호출 단가·리전 고정 할증·캐시 적중률을 대시보드로 추적합니다.']]},
- kms:{z:'in',t:'KMS CMK',s:'키 정책 · attestation 조건부 복호화 · SSE-KMS',r:[
-  ['역할','고객 관리 키(CMK, 월 $1)로 비밀값·S3 로그·세션 녹화·ElastiCache를 암호화합니다.'],
-  ['조건부 복호화','Enclave의 <code>kms:Decrypt</code> 요청에 attestation(Recipient)을 첨부하고, 키 정책의 PCR0(ImageSha384)·PCR8 조건과 일치할 때만 복호화합니다.'],
-  ['키 관리','EIF 재빌드 시 새 PCR0를 키 정책에 먼저 추가하고 배포 후 구 값을 제거합니다. 디버그 EIF(PCR0=0)는 정책에서 금지합니다.'],
+ kms:{z:'in',t:'KMS CMK · 열쇠 감시원',s:'평문 미수신 · attestation 키 정책 검증 · DEK 재암호화 · SSE-KMS',r:[
+  ['역할','<b>평문을 보는 곳이 아닙니다.</b> 고객 관리 키(CMK, 월 $1)로 마스터 키를 보관하고, Enclave attestation 검증과 DEK 재암호화를 담당합니다. 같은 CMK로 S3 로그·세션 녹화·ElastiCache도 암호화합니다.'],
+  ['조건부 복호화','Enclave의 <code>kms:Decrypt</code> 요청에는 <code>encryptedDEK</code>와 attestation(Recipient)만 첨부됩니다. 키 정책의 <code>kms:RecipientAttestation:ImageSha384</code>(PCR0)·PCR8 조건과 일치할 때만 CMK로 DEK를 풀어 <b>Enclave 공개키로 재암호화해 응답</b>합니다.'],
+  ['키 관리','EIF 재빌드 시 새 PCR0를 키 정책에 먼저 추가하고 배포 후 구 값을 제거합니다. 디버그 EIF(PCR0=0)는 정책에서 금지합니다. 비밀번호 원문과 <code>secretCiphertext</code>는 KMS에 도달하지 않습니다.'],
   ['경계','키 정책은 최소 권한 원칙으로 두고 CloudTrail로 Decrypt 호출을 감사합니다. 자동 키 로테이션은 키 ARN·attestation 조건에 영향을 주지 않습니다.']]},
  cache:{z:'in',t:'ElastiCache',s:'세션 상태·제어권·epoch · TLS + KMS CMK',r:[
   ['역할','세션 상태, 제어권, epoch, 중계 티켓 상태, 유휴 TTL을 저장합니다. Multi-AZ·클러스터 모드로 p99 ≤ 1ms 상태 조회를 목표로 합니다.'],
@@ -1085,12 +1271,14 @@ var S={
   {n:'Bedrock 판단',c:'AI',l:2,lt:'2계층 · PrivateLink + 3계층 · Guardrails',pat:'공통',w:['worker','llmgw','guard','bedrock'],v:'heading "검색 결과"\nbutton "지도 보기" [e14]\ntext "영업시간 09:00–20:00"',o:'Converse(Claude Haiku 5.5) via bedrock-runtime VPCE\nGuardrails: PII 0건 · browser-action/v1 검증',p:'평문 없음',e:'LLM 게이트웨이가 Bedrock Runtime PrivateLink 엔드포인트로 요청합니다. Guardrails가 입력·출력을 검사하고, 돌아온 제안은 JSON Schema와 ref 실재성을 다시 검증합니다.'},
   {n:'결과 정리 · 기록',c:'AI',l:4,lt:'4계층 · 저장·로그 암호화',pat:'공통',w:['llmgw','worker','guard','bedrock','store','kms'],v:'요약: "서울 3°C · 세탁소 오늘 20시까지"\n민감정보 0건 · 마스킹 0건',o:'finish(summary) → S3 호출 로그·리플레이 저장\nSSE-KMS(CMK) · 세션 종료 · 초 단위 과금 정지',p:'평문 없음',e:'결과를 사용자에게 돌려주고 호출 로그·스텝 기록을 KMS CMK로 암호화해 S3에 남깁니다. 브라우저 세션은 종료해 과금을 멈춥니다.'}
  ]},
- login:{t:'② 로그인 · Secret Filler 주입',steps:[
-  {n:'로그인 페이지 감지',c:'AI',l:3,lt:'3계층 · DOM 1차 마스킹',pat:'A',w:['phone','stream','worker','web'],v:'textbox "아이디" [e20]\ntextbox "비밀번호" [e21]  ← type=password\n(값은 ••••••로 가림)',o:'worker: input[type=password] 자동 마스킹\nDOM 요약·스크린샷에서 값 제거',p:'평문 없음',e:'비밀번호 입력칸은 브라우저 밖으로 나가기 전에 워커가 먼저 가립니다. LLM은 "비밀번호 칸 [e21]"이라는 사실만 봅니다.'},
-  {n:'LLM은 플레이스홀더로 지시',c:'AI',l:1,lt:'1계층 · LLM 원문 미전송 + 2계층',pat:'A',w:['worker','llmgw','guard','bedrock'],v:'프롬프트에 포함된 것:\n"{{SECRET_PASSWORD}} 를 [e21]에 입력"\n(실제 값 없음)',o:'Bedrock 응답: fill_secret(e21, "bank-login")\nPrivateLink 경유 · Guardrails 통과',p:'평문 없음 · Bedrock에는 플레이스홀더만',e:'LLM은 비밀번호 대신 참조 이름만 다룹니다. Bedrock으로 가는 요청·프롬프트 캐시·응답·로그 어디에도 실제 비밀번호가 들어가지 않습니다.'},
-  {n:'KMS attestation → 복호화',c:'AI',l:1,lt:'1계층 · KMS CMK + attestation',pat:'A',w:['worker','enclave','kms'],v:'Enclave: attestation 문서 발급\nPCR0(이미지 해시) · PCR8(서명 인증서)',o:'kms:Decrypt(Recipient=attestation)\n→ 조건 일치 시에만 복호문 반환',p:'Enclave 메모리 (순간)',x:1,e:'KMS는 Enclave가 증명한 PCR0·PCR8이 키 정책 조건과 일치할 때만 CMK를 풀어 줍니다. 증명서가 없거나 다르면 복호화는 자동 거부됩니다.'},
-  {n:'브라우저 DOM 직접 주입',c:'AI',l:1,lt:'1계층 · DOM 직접 주입',pat:'A',w:['enclave','worker','web','phone'],v:'textbox "비밀번호" → ••••••\nbutton "로그인" [e22]',o:'Filler: 프레임 실제 origin 검사 → Input.insertText(e21)\n→ 버퍼 즉시 소거 · LLM에는 { ok:true }만',p:'Enclave → DOM 주입 순간만',x:1,e:'Filler가 최상위/iframe의 실제 도메인이 금고 항목과 맞는지 확인한 뒤 DOM에 직접 넣습니다. 평문은 Filler 메모리에만 잠깐 존재하고 사용 직후 지워집니다.'},
-  {n:'로그인 구간 녹화 중지',c:'AI',l:4,lt:'4계층 · 리플레이 분리',pat:'A',w:['worker','store','kms','llmgw','bedrock'],v:'로그인 성공 · 계정 홈\n녹화 상태: PAUSED (login 구간)',o:'recording.pause("login") · audit.append({ ref:"e21", field:"password" })\nS3 로그 SSE-KMS',p:'평문 없음',e:'로그인 구간은 세션 녹화를 멈추거나 비녹화 프로필로 분리합니다. 감사 로그에는 비밀번호 값이 아니라 도구명·origin·ref만 남습니다.'}
+ login:{t:'② 로그인 · Secret Filler 7단계',steps:[
+  {n:'AI 플레이스홀더 · fill_secret',c:'AI',l:1,lt:'1계층 · LLM 원문 미전송 + 3계층 마스킹',pat:'A',w:['phone','stream','worker','llmgw','guard','bedrock'],v:'textbox "비밀번호" [e21] ← type=password (값은 ••••••로 가림)\n프롬프트: "{{SECRET_PASSWORD}} 를 [e21]에 입력" (실제 값 없음)',o:'worker: input[type=password] 1차 마스킹\nBedrock 응답: fill_secret { ref:"e21", secretRef:"bank-login" } (PrivateLink · Guardrails)',p:'평문 없음 · Bedrock에는 플레이스홀더만',e:'① AI(Bedrock)는 실제 비밀번호가 아니라 플레이스홀더와 참조만 다룹니다. 로그인 페이지의 비밀번호 입력칸은 브라우저 밖으로 나가기 전에 워커가 먼저 마스킹합니다.'},
+  {n:'Host 워커 → vsock 암호문 전달',c:'AI',l:1,lt:'1계층 · Host는 암호문만',pat:'A',w:['worker','enclave'],v:'LLM에 전달되는 새 내용 없음\n(fill_secret 처리 대기)',o:'Host 워커: DB/S3에서 secretRef="bank-login"의\n{ secretCiphertext, encryptedDEK } → vsock(CID:port)으로 Enclave에 전달\nEnclave에는 외부 네트워크·디스크 없음',p:'평문 없음 · 암호문만 이동',e:'② Host(EKS 워커)는 Enclave의 유일한 통로지만 넘겨주는 것은 잠긴 암호 상자뿐입니다. Host는 평문도 DEK 평문도 복호화하지 못합니다.'},
+  {n:'Enclave가 attestation 생성·서명',c:'AI',l:1,lt:'1계층 · Nitro Enclave 신분증',pat:'A',w:['enclave'],v:'LLM에 전달되는 내용 없음',o:'Enclave: PCR0(EIF 이미지 해시) · PCR8(서명 인증서) · 공개키를 담은\nattestation 문서에 AWS Nitro 루트 키로 서명\n(디버그 EIF PCR0=0은 정책에서 차단)',p:'평문 없음 · 신분증은 메모리에서만',e:'③ Enclave는 부팅 시 측정된 이미지(PCR0)와 서명 인증서(PCR8)를 담은 신분증(attestation)을 만듭니다. 이 문서가 키 정책과 맞아야 KMS가 다음 단계의 열쇠 봉투를 만들어 줍니다.'},
+  {n:'KMS에 DEK 암호문 + attestation 제출',c:'AI',l:1,lt:'1계층 · Enclave → KMS (원문·secretCiphertext 미전송)',pat:'A',w:['enclave','kms'],v:'LLM에 전달되는 내용 없음',o:'kms:Decrypt(CiphertextBlob=encryptedDEK,\nRecipient={ attestationDocument, publicKey })\n비밀번호 원문·secretCiphertext는 보내지 않음\n(Enclave는 Host vsock 프록시로 KMS에 닿음)',p:'평문 없음 · KMS는 열쇠 암호문·신분증만 받음',e:'④ KMS로 가는 것은 “열쇠를 싼 암호문(encryptedDEK)”과 신분증뿐입니다. 비밀번호가 든 secretCiphertext는 Enclave 밖으로 나가지 않고, KMS는 비밀번호 원문을 본 적이 없습니다.'},
+  {n:'KMS 검증 → Enclave 공개키로 DEK 재암호화',c:'AI',l:1,lt:'1계층 · KMS 키 정책 검증',pat:'A',w:['enclave','kms'],v:'LLM에 전달되는 내용 없음',o:'키 정책 조건 확인: kms:RecipientAttestation:ImageSha384(PCR0) · PCR8 · 디버그 EIF 차단\n→ CMK로 DEK 복호화 → attestation의 Enclave 공개키로 재암호화한 DEK만 응답',p:'평문 없음 · CMK는 KMS 밖으로 나가지 않음',e:'⑤ KMS는 신분증과 키 정책이 일치할 때만, Enclave 공개키로 다시 싼 DEK를 돌려줍니다. KMS도 비밀번호 원문과 secretCiphertext는 끝까지 보지 못합니다.'},
+  {n:'Enclave 내부 복호화 → 도메인 검증 → DOM 주입',c:'AI',l:1,lt:'1계층 · Enclave 격리 메모리에서만',pat:'A',w:['enclave','worker','web','phone'],v:'textbox "비밀번호" → ••••••\nbutton "로그인" [e22]',o:'Enclave 개인키로 DEK 복호화 → secretCiphertext 복호화(비밀번호 복원)\n→ 최상위/iframe 실제 origin 대조 → Input.insertText(e21)\n도메인 불일치 시 복호화·주입 거절',p:'Enclave 메모리 → DOM 주입 순간만',x:1,e:'⑥ DEK 복호화부터 비밀번호 복원·도메인 대조·DOM 주입까지 모두 Enclave 안에서만 일어납니다. Host는 주입 명령만 중계하고 평문은 보지 못합니다.'},
+  {n:'zeroize → Bedrock에는 "주입 완료"만',c:'AI',l:1,lt:'1계층 · 평문 소거 + 4계층 감사·녹화 중지',pat:'A',w:['enclave','worker','llmgw','guard','bedrock','store','kms'],v:'완료 메타 { ok:true, ref:"e21" }\n마스킹된 DOM 요약만 전달',o:'평문·DEK 버퍼 즉시 zeroize → { ok:true }만 반환\nrecording.pause("login") · audit.append({ ref:"e21", field:"password" })\nS3 로그 SSE-KMS · 감사 로그에 원문 0건',p:'평문 없음',e:'⑦ Enclave가 평문 버퍼를 즉시 지우고 Bedrock에는 완료 상태만 돌려줍니다. 로그인 구간은 녹화를 멈추고 감사 로그에는 도구명·origin·ref만 남깁니다.'}
  ]},
  handover:{t:'③ Live View / WebRTC 핸드오버',steps:[
   {n:'화면 공개 시작',c:'사람',l:3,lt:'3계층 · 화면 PII 마스킹',pat:'공통',w:['phone','stream','worker','agentcore'],v:'폰 화면: 원격 브라우저 실시간 화면\n중계 티켓 TTL 90초 · 1회용',o:'A: NLB+TURN WebRTC / WS 폴백\nB: ConnectBrowserLiveViewStream (WebSocket)',p:'평문 없음',e:'백엔드가 세션 소유자를 확인한 뒤 짧은 TTL의 일회용 티켓으로 화면 중계를 엽니다. Pattern A는 WebRTC(NLB+TURN), Pattern B는 AgentCore Live View WebSocket을 씁니다.'},
@@ -1307,24 +1495,68 @@ function calc(){
 
 /* ---------- ELI5 비밀번호 여행 ---------- */
 var TRIP=[
- {emo:'🤖',t:'1. AI는 비밀번호를 몰라요',p:'AI는 “비밀번호 칸 [e21]에 로그인 비밀번호를 넣어 줘”라는 지시만 만들어요. Bedrock으로 가는 글에는 실제 비밀번호 대신 <b>{{SECRET_PASSWORD}}</b>라고 적힌 쪽지만 들어가요.'},
- {emo:'🪪',t:'2. 금고가 신분증을 보여 줘요',p:'금고(Nitro Enclave)가 “나는 진짜 우리 금고다”라는 <b>증명서(PCR0·PCR8)</b>를 내밀어요. KMS가 증명서를 보고 키 정책과 맞을 때만 열쇠를 빌려 줘요. 다르면 문이 안 열려요.'},
- {emo:'🗝️',t:'3. 금고에서 브라우저로 바로',p:'열린 비밀번호는 브라우저의 비밀번호 칸에 <b>바로</b> 들어가요. 중간에 AI도, 로그도, 프롬프트 캐시도 거치지 않아요. 쓰고 나면 금고 메모리에서 바로 지워요.'},
- {emo:'🙈',t:'4. 남는 건 가림막뿐',p:'화면 요약·녹화·AI 대화에는 <b>••••</b>만 남아요. 로그인하는 동안에는 <b>카메라(세션 녹화)를 꺼요</b>. 나중에 지우는 게 아니라 처음부터 저장하지 않아요.'}
+ {emo:'🤖',short:'AI 쪽지',roles:['ai'],t:'1. 심부름꾼(AI)이 쪽지를 써요',p:'AI(Bedrock)는 “비밀번호 칸 <b>[e21]</b>에 <code>{{SECRET_PASSWORD}}</code>를 넣어 줘”라는 <b>쪽지(fill_secret)</b>만 만들어요. 진짜 비밀번호는 몰라요.',see:[['🤖 AI','❌ 비밀번호 · 플레이스홀더만','no'],['🪪 열쇠 감시원','❌ 아직 아무것도 안 받음','no'],['🚶 복도(Host)','❌ 비밀번호 · 쪽지만 전달','no'],['💾 디스크','❌ 평문 · 쪽지(플레이스홀더)만 기록','no']]},
+ {emo:'🗄️',short:'암호 상자',roles:['box','host','room'],t:'2. 복도(Host)가 잠긴 암호 상자를 금고 방으로 옮겨요',p:'비밀번호는 <b>잠긴 암호 상자(DB/S3)</b>에 암호문으로만 있어요. 복도(Host·EKS 워커)가 상자를 <b>금고 방(Nitro Enclave)</b>으로 <code>vsock</code>을 통해 쏙 넣어요. 금고 방에는 창문도, 기록장도, 바깥 전화도 없어요.',see:[['🤖 AI','❌ 아무것도 못 봄 (기다림)','no'],['🪪 열쇠 감시원','❌ 관여 없음','no'],['🚶 복도(Host)','❌ 평문 못 봄 · 잠긴 상자만 옮김','no'],['💾 디스크','❌ 평문 · 이미 잠긴 암호문만','no']]},
+ {emo:'🏦',short:'신분증',roles:['room'],t:'3. 금고 방이 자기 신분증(attestation)을 만들어요',p:'금고 방은 태어날 때부터 가진 <b>PCR0(방의 지문)·PCR8(서명 인증서)</b>을 담은 신분증을 만들어 서명해요. “나는 진짜 우리가 만든 금고 방이에요”라는 증거예요.',see:[['🤖 AI','❌ 못 봄','no'],['🪪 열쇠 감시원','❌ 아직 받기 전','no'],['🚶 복도(Host)','❌ 서명된 신분증 전달만 · 위조 ✕','no'],['💾 디스크','❌ 저장 안 함 (방 안 메모리만)','no']]},
+ {emo:'🪪',short:'KMS 제출',roles:['room','kms','host'],t:'4. 열쇠 감시원(KMS)에게 신분증 + 열쇠 암호문만 보여요',p:'금고 방은 <b>열쇠 감시원(KMS)</b>에게 <b>신분증(attestation)</b>과 <b>열쇠 암호문(encryptedDEK)</b>만 내요. 비밀번호 원문도, 비밀번호가 든 잠긴 상자(secretCiphertext)도 보내지 않아요.',see:[['🤖 AI','❌ 아무것도 못 봄','no'],['🪪 열쇠 감시원','🟡 신분증·열쇠 암호문만 받음 · 비밀번호 ✕','warn'],['🚶 복도(Host)','❌ 요청 봉투 중계만','no'],['💾 디스크','❌ 감사 메타만 (평문 0)','no']]},
+ {emo:'🗝️',short:'열쇠 봉투',roles:['kms','room'],t:'5. 열쇠 감시원이 신분증을 확인하고 “열쇠 봉투”만 돌려줘요',p:'감시원은 신분증(PCR0·PCR8)이 명단(키 정책)과 맞는지 확인하고, 금고 방 전용 봉투(공개키)에 다시 싼 <b>열쇠(DEK)</b>만 돌려줘요. 감시원은 비밀번호를 끝까지 본 적이 없어요.',see:[['🤖 AI','❌ 아무것도 못 봄','no'],['🪪 열쇠 감시원','🟡 신분증·키 정책만 검사 · 비밀번호 ✕','warn'],['🚶 복도(Host)','❌ 봉투 중계만 · 못 엶','no'],['💾 디스크','❌ 저장 안 함','no']]},
+ {emo:'⌨️',short:'직접 주입',roles:['room','dom'],t:'6. 금고 방 안에서만 상자를 열고, 입력 칸에 바로 쏙!',p:'금고 방 안에서만 열쇠로 상자를 열어 <b>비밀번호를 잠깐 꺼내요</b>. 진짜 웹사이트 입력 칸(DOM)의 도메인을 확인한 뒤 <b>Input.insertText</b>로 바로 넣어요. AI도, 감시원도, 복도도 못 봐요.',see:[['🤖 AI','❌ 비밀번호 못 봄','no'],['🪪 열쇠 감시원','❌ 평문 안 받음','no'],['🚶 복도(Host)','❌ 방 안·평문 못 봄','no'],['💾 디스크','❌ 평문 저장 ✕ · 녹화 끔','no']]},
+ {emo:'🧽',short:'지우기',roles:['room','ai','dom'],t:'7. 비밀번호를 바로 지우고, AI에는 “넣었어요”만',p:'금고 방은 비밀번호·열쇠를 <b>즉시 지워요(zeroize)</b>. AI에게 돌아가는 건 <code>{ ok:true }</code> 완료 소식뿐이에요. 로그인하는 동안에는 카메라(세션 녹화)도 꺼요.',see:[['🤖 AI','❌ 완료 소식 {ok:true}·마스킹 요약만','no'],['🪪 열쇠 감시원','❌ 관여 없음','no'],['🚶 복도(Host)','❌ 완료 메타·마스킹 요약만','no'],['💾 디스크','❌ 평문 0 · 로그인 구간 녹화 중지','no']]}
 ];
 var tripCur=0;
 function renderTrip(i){
  tripCur=((i%TRIP.length)+TRIP.length)%TRIP.length;
  var box=$('etrip-box'),tabsEl=$('etrip-tabs');
  if(!box||!tabsEl)return;
- tabsEl.innerHTML=TRIP.map(function(x,idx){return '<button type="button" data-ti="'+idx+'" aria-pressed="'+(idx===tripCur?'true':'false')+'">'+(idx+1)+'단계</button>';}).join('');
+ tabsEl.innerHTML=TRIP.map(function(x,idx){return '<button type="button" data-ti="'+idx+'" aria-pressed="'+(idx===tripCur?'true':'false')+'">'+(idx+1)+'. '+x.short+'</button>';}).join('');
  var x=TRIP[tripCur];
- box.innerHTML='<h4>'+x.emo+' '+x.t+'</h4><p>'+x.p+'</p>';
+ box.innerHTML='<h4>'+x.emo+' '+x.t+'</h4><p>'+x.p+'</p>'
+  +'<div class="trip-see">'+x.see.map(function(s){return '<span class="ts '+(s[2]||'no')+'"><b>'+s[0]+'</b><span>'+s[1]+'</span></span>';}).join('')+'</div>';
+ var scene=$('escene');
+ if(scene){
+  var on=x.roles||[],nodes=scene.querySelectorAll('[data-role]');
+  scene.classList.toggle('has-on',true);
+  for(var k=0;k<nodes.length;k++)nodes[k].classList.toggle('on',on.indexOf(nodes[k].getAttribute('data-role'))>=0);
+ }
+ if($('etrip-prev'))$('etrip-prev').disabled=(tripCur===0);
+ if($('etrip-next'))$('etrip-next').textContent=(tripCur===TRIP.length-1)?'처음부터 ↺':'다음 →';
 }
 if($('etrip-tabs')){
  $('etrip-tabs').addEventListener('click',function(ev){var b=ev.target&&ev.target.closest?ev.target.closest('button'):null;if(!b)return;renderTrip(+b.getAttribute('data-ti'));});
  $('etrip-prev').onclick=function(){renderTrip(tripCur-1);};
  $('etrip-next').onclick=function(){renderTrip(tripCur+1);};
+}
+
+/* ---------- 1계층 7단계 (KMS · Nitro Enclave · Host · Bedrock 경계) ---------- */
+var KSTEPS=[
+ {short:'AI 요청',t:'AI(Bedrock)가 플레이스홀더 기반 액션 요청 — fill_secret',actor:'Bedrock LLM (AI) · LLM 게이트웨이 경유',io:'프롬프트에는 <code>{{SECRET_PASSWORD}}</code>만 · 응답은 <code>fill_secret { ref:"e21", secretRef:"bank-login" }</code> (PrivateLink)',point:'AI는 비밀번호 값이 아니라 “어느 칸에 어느 금고 항목을 넣을지”라는 참조만 만듭니다.',unseen:{kms:'이 단계에서 호출 없음 — 아무것도 받지 않음',host:'플레이스홀더 지시만 봄 — 비밀번호 원문 없음',bedrock:'비밀번호 원문 없음 — 플레이스홀더·참조 이름만 봄',disk:'프롬프트·응답 로그에도 플레이스홀더·참조만 기록'},note:'그 전에 Host 워커가 <code>input[type=password]</code>를 1차 마스킹해 DOM 요약·스크린샷에서 값을 빼 둡니다.'},
+ {short:'암호문 vsock',t:'Host 워커가 암호문을 vsock으로 Enclave에 전달',actor:'Host = EKS 워커(부모 EC2)',io:'DB/S3에서 <code>secretRef</code>의 <code>{ secretCiphertext, encryptedDEK }</code>를 읽어 <code>vsock</code>으로 Enclave에 전달 — Enclave에는 외부 네트워크·디스크 없음',point:'Host는 Enclave의 유일한 통로지만 넘겨주는 것은 잠긴 상자뿐 — 평문도 DEK 평문도 못 봅니다.',unseen:{kms:'관여 없음',host:'평문·DEK 평문 — 암호문만 만짐',bedrock:'아무것도 못 봄 (fill_secret 처리 대기)',disk:'이미 암호화된 암호문만 존재 — 평문 0'},note:'비밀값 암호문 <code>secretCiphertext</code>는 Enclave 밖으로 나가지 않습니다.'},
+ {short:'attestation',t:'Nitro Enclave가 부팅 시 측정된 신분증(attestation) 생성·서명',actor:'Nitro Enclave (격리 메모리)',io:'<code>PCR0</code>(EIF 이미지 해시) · <code>PCR8</code>(서명 인증서) · Enclave 공개키를 담은 attestation 문서를 AWS Nitro 루트 키로 서명',point:'“진짜 우리가 배포한 Enclave”라는 증거 — 디버그 EIF(PCR0=0)는 키 정책에서 차단합니다.',unseen:{kms:'아직 검증 전 — 문서를 받기만 함',host:'서명된 문서를 vsock으로 중계만 — 내용 위조 불가',bedrock:'못 봄',disk:'저장하지 않음 (메모리에서만 생성)'},note:'Host가 본문을 바꿔치기하면 서명이 깨져 KMS 검증에서 거부됩니다.'},
+ {short:'KMS 제출',t:'KMS에 DEK 암호문 + attestation 문서만 제출',actor:'Nitro Enclave → KMS (Host vsock 프록시 경유)',io:'<code>kms:Decrypt(CiphertextBlob=encryptedDEK, Recipient={ attestationDocument, publicKey })</code> — 비밀번호 원문·<code>secretCiphertext</code>는 보내지 않음',point:'KMS로 가는 것은 “열쇠를 싼 암호문”과 신분증뿐입니다. 비밀번호가 담긴 암호문은 Enclave 안에 머뭅니다.',unseen:{kms:'비밀번호 원문·secretCiphertext 미수신 (encryptedDEK·attestation·공개키만)',host:'DEK·평문 — 요청 봉투 중계만',bedrock:'못 봄',disk:'CloudTrail에 호출 메타만 — 평문 0'},note:'Enclave는 외부 네트워크가 없어 부모(Host)의 vsock 프록시로 KMS 엔드포인트에 닿습니다.'},
+ {short:'KMS 검증',t:'KMS가 키 정책 검증 후 Enclave 공개키로 재암호화한 DEK만 응답',actor:'AWS KMS (CMK)',io:'키 정책 조건 <code>kms:RecipientAttestation:ImageSha384</code>(PCR0)·<code>PCR8</code> 일치·디버그 EIF 차단 확인 → CMK로 DEK를 풀어 attestation의 Enclave 공개키로 재암호화한 DEK만 반환',point:'CMK는 KMS 밖으로 나가지 않고, KMS는 비밀번호 원문도 <code>secretCiphertext</code>도 끝까지 보지 않습니다.',unseen:{kms:'비밀번호 원문·secretCiphertext — 끝까지 못 봄',host:'재암호화된 DEK — Enclave 공개키로 싸여 있어 못 풂',bedrock:'못 봄',disk:'저장 안 함'},note:'조건이 어긋나면 <code>kms:Decrypt</code>가 거부되어 복호화 자체가 일어나지 않습니다.'},
+ {short:'복호화·주입',t:'Enclave 격리 메모리 안에서만 DEK 복호화 → 도메인 검증 → DOM 직접 주입',actor:'Nitro Enclave (Secret Filler)',io:'Enclave 개인키로 DEK 복호화 → <code>secretCiphertext</code> 복호화 → 비밀번호 평문 복원 → 최상위/iframe 실제 도메인 일치 검증 → <code>Input.insertText</code>로 <code>[e21]</code>에 직접 주입',point:'평문은 Enclave 메모리와 DOM 입력 순간에만 존재 — 도메인이 다르면 복호화·주입을 거절합니다.',unseen:{kms:'평문을 만들지도 받지도 않음',host:'평문·DEK — 주입 명령만 중계',bedrock:'비밀번호·평문 — DOM 요약에는 ••••••만',disk:'평문 저장 0 · 로그인 구간 녹화 중지(recording.pause)'},note:'Secret Filler는 DOM에 넣기 전에 프레임의 실제 origin과 금고 항목의 도메인을 대조합니다.'},
+ {short:'zeroize',t:'평문 버퍼 즉시 소거(zeroize) → Bedrock에는 “주입 완료” 상태만 반환',actor:'Nitro Enclave → Host 워커 → Bedrock',io:'평문·DEK·개인키 사용분을 즉시 <code>zeroize</code> → <code>{ ok:true, ref:"e21" }</code> 상태 메타만 반환 → 워커는 마스킹된 DOM 요약을 Bedrock에 전달',point:'Bedrock은 완료 상태와 마스킹 결과만 보고 다음 행동을 제안합니다. 비밀번호는 어디에도 흔적을 남기지 않습니다.',unseen:{kms:'관여 없음',host:'평문 — 완료 메타와 마스킹 요약만',bedrock:'비밀번호 원문 — 완료 상태·마스킹 결과만',disk:'S3 로그·리플레이 평문 0 · 감사 로그엔 도구명·origin·ref만'},note:'남는 것은 <code>{ ok:true }</code> 메타뿐 — 로그인 구간은 <code>recording.pause("login")</code>으로 녹화를 멈춥니다.'}
+];
+var kCur=0;
+function renderKStep(i){
+ var rail=$('krail'),panel=$('kpanel');
+ if(!rail||!panel)return;
+ var n=KSTEPS.length;
+ kCur=((i%n)+n)%n;
+ var x=KSTEPS[kCur];
+ rail.innerHTML=KSTEPS.map(function(s,idx){return '<button type="button" data-ki="'+idx+'" aria-pressed="'+(idx===kCur?'true':'false')+'"><i>'+(idx+1)+'</i><span>'+s.short+'</span></button>';}).join('');
+ panel.innerHTML='<div class="kp-head"><span class="kp-num">STEP '+(kCur+1)+' / '+n+'</span><span class="kp-actor">누가 실행: '+x.actor+'</span></div>'
+  +'<h4 class="kp-title">'+x.t+'</h4>'
+  +'<div class="kp-grid"><div class="kp-cell"><b>무엇이 오가는가</b>'+x.io+'</div><div class="kp-cell"><b>역할 경계 포인트</b>'+x.point+'</div></div>'
+  +'<div class="kp-unseen"><div class="kp-u"><b>KMS는 절대 못 봄</b>'+x.unseen.kms+'</div><div class="kp-u"><b>Host(워커)는 절대 못 봄</b>'+x.unseen.host+'</div><div class="kp-u"><b>Bedrock은 절대 못 봄</b>'+x.unseen.bedrock+'</div><div class="kp-u"><b>디스크</b>'+x.unseen.disk+'</div></div>'
+  +'<p class="kp-note">'+x.note+'</p>';
+ if($('kprev'))$('kprev').disabled=(kCur===0);
+ if($('knext'))$('knext').textContent=(kCur===n-1)?'처음부터 ↺':'다음: '+KSTEPS[kCur+1].short+' →';
+}
+if($('krail')){
+ $('krail').addEventListener('click',function(ev){var b=ev.target&&ev.target.closest?ev.target.closest('button'):null;if(!b)return;renderKStep(+b.getAttribute('data-ki'));});
+ if($('kprev'))$('kprev').onclick=function(){renderKStep(kCur-1);};
+ if($('knext'))$('knext').onclick=function(){renderKStep(kCur+1);};
 }
 
 /* ---------- 체크리스트 저장 ---------- */
@@ -1375,6 +1607,7 @@ stop();
 pick(sel);
 render();
 renderTrip(0);
+renderKStep(0);
 calc();
 var savedView=null;
 try{savedView=localStorage.getItem(VIEW_KEY);}catch(err){}

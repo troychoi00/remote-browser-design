@@ -1,0 +1,1390 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Bedrock 원격 브라우저 아키텍처 — 인터랙티브 설계</title>
+<meta name="description" content="Amazon Bedrock 기반 원격 브라우저 아키텍처 설계 문서. Pattern A(EKS 유지 + Bedrock 교체)와 Pattern B(AgentCore Browser 서울 VPC 모드) 비교, 민감정보 암호화·유출 차단 4계층, 인터랙티브 데이터 흐름 스테퍼, Live View vs WebRTC, 비용 계산기, ELI5 비유 탭을 한 파일에 담았습니다. 외부 CDN 의존성 0.">
+<style>
+:root{color-scheme:light;--bg:#f2ebdf;--card:#faf6ef;--stage:#f6efe3;--grid:#e7dcca;--line:#e0d4c0;--ink:#2a251f;--ink2:#4a4238;--mute:#786e60;--pill:#fffaf2;--hi:#d6ebc0;--ok:#3c6a2a;--lav:#ece4f8;--lavln:#d6c8f0;--peach:#f9e2c4;--acc:#2f6fd6;--warn:#b23a26;--warnbg:#fbe3da;--code:#f3ece0;--sec:#7d5fd0;--d1:#d5ebbf;--d2:#bcd9a0;--d3:#a6c886;--o1:#d3e3f6;--o2:#b7cdec;--o3:#9fb9e0;--p1:#e2d7f5;--p2:#ccbdee;--p3:#b8a6e3;--e1:#f8e0a6;--e2:#f0cd7f;--e3:#e4b963;--i1:#d2ece6;--i2:#addbd1;--i3:#88c8bb;--iteal:#1f7a6b;--bandf:#ffffff5c;--zonef:#efe7fba0;--topbg:#f2ebdfe6;--ring:#d6ebc0b3;--req:#e58c4f;--res:#5fae5a;--mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,"D2Coding","Apple SD Gothic Neo","Malgun Gothic",monospace}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#15130f;--card:#1e1b16;--stage:#1a1814;--grid:#27231c;--line:#342e25;--ink:#ece4d6;--ink2:#c9bfae;--mute:#a99e8b;--pill:#25221c;--hi:#3a5230;--ok:#a9d68f;--lav:#2a2440;--lavln:#453b60;--peach:#4a3a22;--acc:#86adff;--warn:#ff9a85;--warnbg:#3a1d17;--code:#14120f;--sec:#a990f0;--d1:#3f5233;--d2:#344529;--d3:#2b3a22;--o1:#33425a;--o2:#2a374c;--o3:#222e40;--p1:#463d5e;--p2:#3b334f;--p3:#312a42;--e1:#5a4a26;--e2:#4b3d1f;--e3:#3f3319;--i1:#25423d;--i2:#1f3935;--i3:#19302c;--iteal:#7fd6c3;--bandf:#ffffff06;--zonef:#2b244060;--topbg:#15130fe6;--ring:#3a5230b3}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#15130f;--card:#1e1b16;--stage:#1a1814;--grid:#27231c;--line:#342e25;--ink:#ece4d6;--ink2:#c9bfae;--mute:#a99e8b;--pill:#25221c;--hi:#3a5230;--ok:#a9d68f;--lav:#2a2440;--lavln:#453b60;--peach:#4a3a22;--acc:#86adff;--warn:#ff9a85;--warnbg:#3a1d17;--code:#14120f;--sec:#a990f0;--d1:#3f5233;--d2:#344529;--d3:#2b3a22;--o1:#33425a;--o2:#2a374c;--o3:#222e40;--p1:#463d5e;--p2:#3b334f;--p3:#312a42;--e1:#5a4a26;--e2:#4b3d1f;--e3:#3f3319;--i1:#25423d;--i2:#1f3935;--i3:#19302c;--iteal:#7fd6c3;--bandf:#ffffff06;--zonef:#2b244060;--topbg:#15130fe6;--ring:#3a5230b3}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-padding-top:136px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;overflow-x:clip;padding:0 env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+button{font-family:var(--mono)}
+button:focus-visible,a:focus-visible{outline:2.5px solid var(--acc);outline-offset:2px}
+p{margin:0 0 10px}
+code{font-family:var(--mono);font-size:.9em;background:var(--code);border:1px solid var(--line);padding:0 4px;border-radius:4px}
+kbd{font:600 12px var(--mono);border:1px solid var(--line);border-radius:4px;padding:0 4px;background:var(--pill)}
+
+.top{position:sticky;top:0;z-index:30;display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:calc(10px + env(safe-area-inset-top,0px)) max(16px,2vw) 10px;background:var(--topbg);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.vers{display:flex;gap:8px;width:100%;order:0}
+.vers button{flex:1 1 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:48px;padding:4px 12px;border:1.5px solid var(--ink);border-radius:12px;background:var(--pill);color:var(--ink);font:700 15px/1.2 var(--mono);cursor:pointer}
+.vers button small{font-weight:600;font-size:11px;color:var(--mute);font-family:var(--mono)}
+.vers button[aria-selected=true]{background:var(--hi);box-shadow:2px 2px 0 var(--ink)}
+.vers button[aria-selected=true] small{color:var(--ink2)}
+.brand{display:flex;align-items:center;gap:10px;font:700 17px/1.2 var(--mono);color:var(--ink);text-decoration:none}
+.brand svg{width:32px;height:32px;flex:none}
+.brand em{font-style:normal;background:var(--hi);padding:0 5px;border-radius:5px}
+.tnav{display:flex;gap:6px;overflow-x:auto;order:3;width:100%;padding-bottom:2px}
+.tnav a{flex:none;font:600 13px var(--mono);color:var(--ink);text-decoration:none;padding:8px 12px;border-radius:9px;border:1.5px solid var(--line);background:var(--pill)}
+.tnav a[aria-current=true]{background:var(--hi);border-color:var(--ink)}
+.theme{margin-left:auto;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 13px;border:1.5px solid var(--ink);border-radius:10px;background:var(--pill);color:var(--ink);font-weight:700;font-size:13px;cursor:pointer}
+
+.shell{display:grid;grid-template-columns:228px minmax(0,1fr);gap:16px;padding:16px max(16px,2vw) 48px;max-width:1640px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 1px 0 var(--line)}
+.side{position:sticky;top:176px;align-self:start;display:grid;gap:14px}
+.toc{padding:14px 12px}
+.toc h4,.swl h4{display:flex;justify-content:space-between;align-items:center;margin:0 4px 8px;font:700 14px var(--mono)}
+.toc h4 span{font-weight:500;font-size:12.5px;color:var(--mute)}
+.toc a{display:flex;align-items:center;gap:10px;padding:8px 10px;margin-bottom:2px;border-radius:9px;color:var(--ink);text-decoration:none;font:500 13.5px var(--mono);min-height:42px;border:1.5px solid transparent;line-height:1.35}
+.toc a i,.sec h2 i{flex:none;width:16px;height:13px;border-radius:2px 4px 4px 4px;background:var(--c);border:1.5px solid var(--ink)}
+.toc a:hover{background:var(--pill)}
+.toc a[aria-current=true]{background:var(--hi);border-color:var(--ink);box-shadow:2px 2px 0 var(--ink)}
+.swl{padding:14px 16px}
+.swl div{display:flex;align-items:center;gap:10px;font-size:13px;margin:6px 0}
+.swl svg{width:28px;height:26px;flex:none}
+.swl i{display:inline-block;width:12px;height:12px;border-radius:3px;border:1.3px solid var(--ink);flex:none}
+
+.hero{display:grid;grid-template-columns:minmax(0,1fr) 348px;gap:16px;align-items:start}
+.ctr{display:grid;gap:16px}
+.rp{position:sticky;top:176px;display:grid;gap:16px}
+.head{padding:20px 24px}
+.crumb{font:500 13px var(--mono);color:var(--mute)}
+.htop{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin-top:4px}
+h1{font:700 clamp(25px,3vw,34px)/1.18 var(--mono);margin:0;letter-spacing:-.01em}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:700 13px var(--mono);padding:3px 11px;border:1.5px solid var(--ink);border-radius:999px;background:var(--c)}
+.lead{font-size:16.5px;margin:12px 0 6px;max-width:76ch}
+.lead b{background:var(--hi);padding:0 4px;border-radius:4px}
+.note{font-size:13px;color:var(--mute);margin:0;max-width:84ch}
+.concl{margin:10px 0 4px;padding:10px 14px;border:1.5px solid var(--ink);border-radius:12px;background:var(--hi);font-size:14.5px;line-height:1.55}
+.concl b{font-family:var(--mono)}
+
+.stagec{padding:12px}
+.mbar{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch}
+.met{border:1px solid var(--line);background:var(--pill);border-radius:10px;padding:6px 12px;min-width:96px}
+.met small{display:block;font:700 12px var(--mono);color:var(--mute)}
+.met b{font:700 14px var(--mono)}
+.met.wide{min-width:160px;flex:1 1 170px}
+.met.u{border-color:var(--ok);box-shadow:inset 3px 0 0 var(--ok)}
+.met.w{border-color:var(--warn);box-shadow:inset 3px 0 0 var(--warn)}
+.met.w b{color:var(--warn)}
+.ctl{margin-left:auto;display:flex;gap:8px;align-items:center}
+.btn{font-weight:700;font-size:14px;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 14px;border:1.5px solid var(--ink);border-radius:10px;background:var(--pill);color:var(--ink);cursor:pointer;text-decoration:none}
+.btn svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.btn.p{background:var(--hi);box-shadow:2px 2px 0 var(--ink)}
+.btn.sm{min-height:34px;padding:0 10px;font-size:12.5px;border-radius:8px}
+.btn[aria-pressed=true]{background:var(--peach)}
+.btn:disabled{opacity:.4;cursor:default;box-shadow:none}
+.stage{margin-top:10px;border:1px solid var(--line);border-radius:14px;background-color:var(--stage);background-image:repeating-linear-gradient(30deg,var(--grid) 0 1px,transparent 1px 26px),repeating-linear-gradient(150deg,var(--grid) 0 1px,transparent 1px 26px)}
+.dg{display:block;width:100%;height:auto}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin:10px 4px 2px;font-size:13px;color:var(--mute)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;border:1.3px solid var(--ink)}
+.legend i.o{border-radius:50%}
+
+.dg text{fill:var(--ink);font-family:var(--mono)}
+.band{fill:var(--bandf);stroke:var(--line);stroke-width:1.2}
+.band.infra{stroke:var(--iteal);stroke-dasharray:6 5}
+.zone{fill:var(--zonef);stroke:var(--sec);stroke-width:1.5;stroke-dasharray:6 5}
+.dg .zl{font-size:12.5px;font-weight:700;fill:var(--sec)}
+.dg .zl.t{fill:var(--iteal)}
+.lane rect{fill:var(--pill);stroke:var(--line);stroke-width:1.2}
+.dg .lane text{font-size:12.5px;font-weight:700}
+.ln{fill:none;stroke:var(--ink);stroke-width:1.7;stroke-linejoin:round}
+.edge.sec .ln{stroke:var(--sec);stroke-dasharray:7 5}
+.mk{fill:var(--ink)}.mk.sec{fill:var(--sec)}
+.dot{stroke:var(--ink);stroke-width:1.2}.dot.req{fill:var(--req)}.dot.res{fill:var(--res)}.dot.sec{fill:var(--sec)}
+.elab rect,.tag rect{fill:var(--pill);stroke:var(--ink);stroke-width:1.3}
+.tag rect{fill:var(--peach)}
+.dg .lt{font-size:12px;font-weight:500}
+.elab.sec rect{stroke:var(--sec)}.dg .elab.sec .lt{fill:var(--sec)}
+.elab circle,.tag circle{fill:var(--ink)}
+.dg .nt{fill:var(--pill);font-size:11px;font-weight:700}
+.node{cursor:pointer;outline:none}
+.cube{transition:transform .2s}
+.cube path{stroke:var(--ink);stroke-width:1.6;stroke-linejoin:round}
+.k-dev .t{fill:var(--d1)}.k-dev .l{fill:var(--d2)}.k-dev .r{fill:var(--d3)}
+.k-op .t{fill:var(--o1)}.k-op .l{fill:var(--o2)}.k-op .r{fill:var(--o3)}
+.k-pf .t{fill:var(--p1)}.k-pf .l{fill:var(--p2)}.k-pf .r{fill:var(--p3)}
+.k-ex .t{fill:var(--e1)}.k-ex .l{fill:var(--e2)}.k-ex .r{fill:var(--e3)}
+.k-in .t{fill:var(--i1)}.k-in .l{fill:var(--i2)}.k-in .r{fill:var(--i3)}
+.k-pf>path{stroke-dasharray:4 3}
+.ic *{fill:none;stroke:var(--ink);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.halo{fill:var(--ok);opacity:0;transition:opacity .2s}
+.psh{fill:var(--ink)}.pbg{fill:var(--pill);stroke:var(--ink);stroke-width:1.5;transition:fill .15s}
+.dg .pn{font-size:15px;font-weight:700}
+.node:hover .cube,.node:focus-visible .cube{transform:translateY(-4px)}
+.node:focus-visible .pbg{stroke:var(--acc);stroke-width:3}
+.node.sel .pbg{fill:var(--hi)}
+.node.sel .pbg+.pbg{fill:var(--hi)}
+.node.on .halo{opacity:.28}
+.node.on .cube{animation:bob 1.8s ease-in-out infinite}
+.all .node.on .cube{animation:none}.all .node.on .halo{opacity:0}
+@keyframes bob{50%{transform:translateY(-5px)}}
+.node,.edge,.elab,.mc,.msec{transition:opacity .25s}
+.node.dim{opacity:.3}.edge.dim{opacity:.14}.elab.dim{opacity:.22}
+.ml{display:none}
+.mc{display:grid;grid-template-columns:30px minmax(0,1fr);gap:2px 8px;align-items:center;text-align:left;font:inherit;color:var(--ink);background:var(--pill);border:1.5px solid var(--ink);border-radius:12px;padding:8px 10px;box-shadow:2px 2px 0 var(--ink);cursor:pointer;min-height:56px}
+.mc svg{width:30px;height:27px}
+.mc b{font:700 13.5px/1.25 var(--mono)}
+.mc small{grid-column:1/-1;font-size:12px;line-height:1.35;color:var(--mute)}
+.mc.sel{background:var(--hi)}
+.mc.on{outline:2.5px solid var(--ok);outline-offset:2px}
+.all .mc.on{outline:0}
+.mc.dim{opacity:.4}
+.msec{grid-column:1/-1;margin-top:4px;border:1.5px dashed var(--iteal);border-radius:10px;padding:6px 10px;font-size:12.5px;font-weight:700;color:var(--iteal);text-align:center}
+
+.stepc{padding:14px 16px}
+.sh{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between}
+.sh h3{margin:0;font:700 14px var(--mono)}
+.sh span{font:500 13px var(--mono);color:var(--mute)}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:10px 2px 4px}
+.tabs button{flex:none;font-weight:700;font-size:13px;color:var(--ink);background:var(--pill);border:1.5px solid var(--line);border-radius:999px;min-height:42px;padding:0 14px;cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--hi);border-color:var(--ink);box-shadow:2px 2px 0 var(--ink)}
+.steps{list-style:none;margin:8px 0 0;padding:0;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(84px,1fr);overflow-x:auto}
+.steps li{position:relative}
+.steps li+li::before{content:'';position:absolute;top:23px;right:50%;width:100%;height:2px;background:var(--line)}
+.steps li.d::before{background:var(--ink)}
+.steps button{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;width:100%;background:none;border:0;cursor:pointer;color:var(--mute);font-weight:500;font-size:12.5px;line-height:1.3;padding:8px 2px 4px;text-align:center}
+.steps i{font-style:normal;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;border:1.5px solid var(--ink);background:var(--pill);color:var(--ink);font-weight:700}
+.steps .d i{background:var(--hi)}
+.steps .cur{color:var(--ink);font-weight:700}
+.steps .cur i{background:var(--hi);box-shadow:0 0 0 4px var(--ring),2px 2px 0 var(--ink)}
+
+.stepcard{padding:16px 18px;display:grid;gap:12px}
+.kh{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.kh-r{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.kick{font:700 13px var(--mono)}
+.badge{font:700 12px var(--mono);padding:2px 10px;border:1.5px solid var(--ink);border-radius:999px;background:var(--peach);white-space:nowrap}
+.pchip{font:700 11.5px var(--mono);padding:2px 8px;border:1.3px solid var(--line);border-radius:999px;background:var(--pill);white-space:nowrap}
+.lchip{display:inline-block;align-self:start;font:700 12px var(--mono);padding:2px 10px;border:1.3px solid var(--ink);border-radius:999px;background:var(--card)}
+.lc-0{background:var(--card)}.lc-1{background:var(--p1)}.lc-2{background:var(--i1)}.lc-3{background:var(--e1)}.lc-4{background:var(--o1)}
+.stepcard h2{font:700 20px/1.3 var(--mono);margin:0}
+.narr{margin:0;font-size:15px}
+.box h5{margin:0 0 4px;font:700 12px var(--mono);color:var(--mute)}
+pre{overflow-x:auto;background:var(--code);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:0;font:12.5px/1.6 var(--mono);white-space:pre}
+.key{background:var(--lav);border:1px solid var(--lavln);border-radius:12px;padding:10px 12px}
+.key small{display:block;font:700 12px var(--mono);color:var(--mute)}
+.key b{font-size:14px;color:var(--ok)}
+.key.w{background:var(--warnbg);border-color:var(--warn)}.key.w b{color:var(--warn)}
+.nav{display:flex;gap:8px}.nav .btn{flex:1}.nav .btn.p{flex:2}
+.hint{font:500 12px var(--mono);color:var(--mute);text-align:center;margin:0}
+.hint kbd{font:inherit;border:1px solid var(--line);border-radius:4px;padding:0 4px;background:var(--pill)}
+.detc{padding:16px 18px}
+.detc h4{display:flex;justify-content:space-between;gap:8px;font:700 13.5px var(--mono);margin:0 0 10px}
+.detc h4 span{font-weight:500;color:var(--mute);font-size:12px}
+.dhead{border-bottom:1.5px dashed var(--line);padding-bottom:10px;margin-bottom:10px}
+.zchip{display:inline-block;font:700 11.5px var(--mono);padding:1px 9px;border:1.3px solid var(--ink);border-radius:999px;margin-bottom:5px}
+.z-dev{background:var(--d1)}.z-op{background:var(--o1)}.z-pf{background:var(--p1)}.z-ex{background:var(--e1)}.z-in{background:var(--i1)}
+.dhead h3{margin:0 0 2px;font:700 17px var(--mono)}
+.dsub{margin:0;font-size:13.5px;color:var(--mute)}
+.dr{display:grid;grid-template-columns:74px minmax(0,1fr);gap:8px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}
+.dr:last-child{border-bottom:0}
+.dr b{font:700 12px var(--mono);color:var(--mute);padding-top:2px}
+.dr span{line-height:1.55}
+
+.sec{padding:clamp(18px,2.6vw,30px);margin-top:16px}
+.sec h2{font:700 clamp(20px,2.3vw,25px)/1.25 var(--mono);margin:0 0 6px;display:flex;align-items:center;gap:10px}
+.sec h2 i{width:18px;height:15px}
+.sec .lede{color:var(--mute);font-size:14.5px;margin:0 0 14px;max-width:84ch}
+h3.sub{font:700 17px var(--mono);margin:24px 0 8px;display:flex;align-items:center;gap:8px}
+h3.sub::before{content:'';width:9px;height:9px;border-radius:50%;background:var(--sec);border:1.3px solid var(--ink)}
+.kcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px}
+.kcard{background:var(--pill);border:1.5px solid var(--line);border-radius:12px;padding:14px 16px}
+.kcard h4{margin:0 0 6px;font:700 15.5px var(--mono);display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.kcard p{margin:0;font-size:14.5px;line-height:1.6}
+.kcard ul,.kcard ol{margin:6px 0 0;padding-left:1.15em;font-size:14px;line-height:1.55}
+.kcard li{margin:3px 0}
+.kcard.hi{background:var(--hi);border-color:var(--ink);box-shadow:3px 3px 0 var(--ink)}
+.kcard.hi p,.kcard.hi li{color:var(--ink)}
+.kcard.acc-p{border-top:5px solid var(--sec)}
+.kcard.acc-i{border-top:5px solid var(--iteal)}
+.kcard.acc-e{border-top:5px solid var(--e2)}
+.kcard.acc-o{border-top:5px solid var(--o2)}
+.kcard.acc-w{border-top:5px solid var(--warn)}
+.kcard.acc-d{border-top:5px solid var(--d3)}
+.num{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;border:1.5px solid var(--ink);background:var(--card);font:700 14px var(--mono);flex:none}
+.tw{overflow-x:auto;margin:12px 0 0;border:1.5px solid var(--line);border-radius:12px;background:var(--pill)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:9px 13px;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.5}
+tr:last-child td{border-bottom:0}
+th{font:700 12.5px var(--mono);color:var(--mute);background:var(--code);white-space:nowrap}
+td b{font-family:var(--mono)}
+.no{color:var(--ok);font-weight:700}.yes{color:var(--warn);font-weight:700}
+.lv{display:inline-block;font:700 12px var(--mono);padding:0 8px;border:1.3px solid var(--ink);border-radius:999px;white-space:nowrap}
+.lv.g{background:var(--d1)}.lv.m{background:var(--e1)}.lv.b{background:var(--warnbg)}.lv.t{background:var(--i1)}.lv.p{background:var(--p1)}
+.pilllist{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0;padding:0;list-style:none}
+.pilllist li{font:600 13px var(--mono);background:var(--pill);border:1.3px solid var(--line);border-radius:999px;padding:3px 11px}
+.pilllist.sm li{font-size:12px;padding:2px 9px}
+.callout{margin:14px 0 0;border:1.5px solid var(--ink);border-radius:14px;background:var(--hi);box-shadow:3px 3px 0 var(--ink);padding:14px 18px}
+.callout.warn{background:var(--warnbg);border-color:var(--warn);box-shadow:3px 3px 0 var(--warn)}
+.callout h4{margin:0 0 4px;font:700 15px var(--mono)}
+.callout p,.callout li{font-size:14.5px}
+.callout ul{margin:4px 0 0;padding-left:1.15em}
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:12px 0 0;font:600 13px var(--mono)}
+.flow span{background:var(--pill);border:1.5px solid var(--ink);border-radius:9px;padding:4px 10px}
+.flow span.arr{border:0;background:none;padding:0 2px;color:var(--mute)}
+.flow span.key{background:var(--peach);padding:4px 10px;border-color:var(--ink);border-radius:9px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:12px;margin-top:12px}
+.three{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;margin-top:12px}
+.score{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:8px;margin-top:12px}
+.score div{border:1.3px solid var(--line);border-left:4px solid var(--ok);background:var(--pill);border-radius:8px;padding:7px 10px;font-size:13px;line-height:1.45}
+.score b{display:block;font:700 13px var(--mono)}
+.foot{margin:22px 4px 0;font:500 12.5px var(--mono);color:var(--mute);line-height:1.7}
+.foot a{color:inherit}
+.subtle{font-size:12.5px;color:var(--mute);margin:8px 0 0}
+.narrbox{background:var(--lav);border:1px solid var(--lavln);border-radius:12px;padding:10px 12px;font-size:14.5px}
+
+/* 계산기 */
+.calc{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,350px),1fr));gap:14px;margin-top:12px;align-items:start}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.seg button{font:700 13px var(--mono);border:1.5px solid var(--line);border-radius:999px;background:var(--pill);color:var(--ink);padding:7px 13px;cursor:pointer;min-height:38px}
+.seg button[aria-pressed=true]{background:var(--hi);border-color:var(--ink);box-shadow:2px 2px 0 var(--ink)}
+.sl{display:grid;gap:2px;background:var(--pill);border:1.3px solid var(--line);border-radius:10px;padding:8px 12px;margin-top:8px}
+.sl-head{display:flex;justify-content:space-between;align-items:center;gap:8px;font:700 12.5px var(--mono)}
+.sl-head label{font:inherit;cursor:pointer}
+.sl-head span{font:700 13.5px var(--mono);color:var(--ok);text-align:right}
+.sl input[type=range]{width:100%;accent-color:var(--ok);height:30px;margin:0}
+.sl-presets{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.sl-presets button{font:700 12.5px var(--mono);border:1.3px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);padding:5px 11px;cursor:pointer;min-height:34px}
+.sl-presets button[aria-pressed=true]{background:var(--hi);border-color:var(--ink)}
+.sw{display:inline-flex;align-items:center;gap:8px;font:600 13px var(--mono);cursor:pointer;user-select:none;margin-top:8px;margin-right:12px}
+.sw input{width:18px;height:18px;accent-color:var(--ok)}
+.total{font:700 clamp(28px,3.2vw,38px)/1.15 var(--mono);letter-spacing:-.01em}
+.totals{display:grid;grid-template-columns:repeat(auto-fit,minmax(116px,1fr));gap:8px;margin-top:10px}
+.resline{margin-top:10px;padding:10px 14px;border:1.5px solid var(--ink);border-radius:12px;background:var(--hi);font-size:14px;line-height:1.6}
+.resline b{font-family:var(--mono)}
+.ckwrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:8px;margin-top:10px}
+.ck{display:flex;gap:9px;align-items:flex-start;padding:8px 10px;background:var(--pill);border:1.3px solid var(--line);border-radius:10px;font-size:13.5px;line-height:1.5;cursor:pointer}
+.ck input{width:18px;height:18px;margin-top:2px;accent-color:var(--ok);flex:none}
+.ck.done{background:var(--hi);border-color:var(--ink)}
+.ck b{font-family:var(--mono)}
+
+/* ELI5 */
+.emo{font-size:36px;line-height:1.1;display:inline-block;margin-bottom:4px}
+.trip{display:grid;gap:10px;margin-top:10px}
+.tripbox{background:var(--pill);border:1.5px solid var(--ink);border-radius:14px;padding:14px 16px;box-shadow:3px 3px 0 var(--ink)}
+.tripbox h4{margin:0 0 6px;font:700 18px/1.35 var(--mono)}
+.tripbox p{margin:0;font-size:15px}
+.tripnav{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.story{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px;margin-top:12px}
+.story .kcard{display:flex;flex-direction:column}
+.story .stepno{font:700 12px var(--mono);color:var(--mute);margin-bottom:2px}
+
+@media(min-width:1280px){.tnav{display:none}.rp{max-height:calc(100vh - 196px);overflow-y:auto;padding:0 2px 4px 0}}
+@media(max-width:1279px){html{scroll-padding-top:188px}.shell{grid-template-columns:minmax(0,1fr)}.side{display:none}.hero{grid-template-columns:minmax(0,1fr)}.rp{position:static;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));align-items:start}.tnav{order:3}}
+@media(max-width:720px){.dg{display:none}.ml{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:12px 10px}.head{padding:16px 18px}.ctl{margin-left:0}.met{flex:1}.hero{gap:12px}.vers button{min-height:52px;font-size:14px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.cube,.node,.edge,.elab{transition:none}.node.on .cube{animation:none}.dot{display:none}}
+</style>
+</head>
+<body>
+<div id="app">
+
+<header class="top">
+<div class="vers" role="tablist" aria-label="문서 모드">
+<button type="button" role="tab" id="tab-detail" data-view="detail" aria-selected="true" aria-controls="view-detail" tabindex="0">📊 상세 설계 <small>아키텍처 · 4계층 암호화 · 비용 계산기</small></button>
+<button type="button" role="tab" id="tab-eli5" data-view="eli5" aria-selected="false" aria-controls="view-eli5" tabindex="-1">🧒 ELI5 <small>금고 · 가림막 · 전용 지하터널 비유</small></button>
+</div>
+<a class="brand" href="#flow"><svg viewBox="-44 -40 88 80" aria-hidden="true"><g class="cube k-in"><path class="l" d="M-40 -15L0 7L0 37L-40 15Z"/><path class="r" d="M0 7L40 -15L40 15L0 37Z"/><path class="t" d="M0 -37L40 -15L0 7L-40 -15Z"/></g></svg><span>Bedrock <em>원격 브라우저</em></span></a>
+<nav class="tnav" id="tnav-detail" aria-label="상세 섹션">
+<a href="#flow">구성도·시나리오</a><a href="#patterns">Pattern A vs B</a><a href="#layers">4계층 암호화</a><a href="#liveview">화면 공개</a><a href="#cost">비용 계산기</a><a href="#checklist">도입 체크</a>
+</nav>
+<nav class="tnav" id="tnav-eli5" aria-label="ELI5 섹션" hidden>
+<a href="#e-analogy">네 가지 비유</a><a href="#e-trip">비밀번호 여행</a><a href="#e-patterns">두 가지 길</a><a href="#e-cost">돈 이야기</a><a href="#e-summary">한 장 정리</a>
+</nav>
+<button type="button" class="theme" id="theme" aria-label="다크/라이트 모드 전환">◐ 테마</button>
+</header>
+
+<div id="view-detail" role="tabpanel" aria-labelledby="tab-detail">
+<div class="shell">
+<aside class="side">
+<nav class="card toc" aria-label="상세 목차">
+<h4>상세 목차 <span>6개 섹션</span></h4>
+<a href="#flow" style="--c:#e9a85b"><i></i>구성도·시나리오</a>
+<a href="#patterns" style="--c:#7fb85f"><i></i>Pattern A vs B</a>
+<a href="#layers" style="--c:#9a7fdc"><i></i>4계층 암호화</a>
+<a href="#liveview" style="--c:#5f95d6"><i></i>화면 공개·Handover</a>
+<a href="#cost" style="--c:#d8708a"><i></i>비용 구조·계산기</a>
+<a href="#checklist" style="--c:#5fb3a8"><i></i>도입 체크·출처</a>
+</nav>
+<div class="card swl" id="swl"><h4>블록 색</h4></div>
+</aside>
+
+<main id="d-top">
+<div class="hero" id="flow">
+<div class="ctr">
+
+<div class="card head" id="d-hero">
+<div class="crumb">설계 문서 / Amazon Bedrock 원격 브라우저 아키텍처 · 2026-12</div>
+<div class="htop">
+<h1>Bedrock 원격 브라우저<br>프로덕션 아키텍처</h1>
+<div class="chips"><span class="chip" style="--c:var(--i1)">Pattern A / B</span><span class="chip" style="--c:var(--p1)">4계층 유출 차단</span><span class="chip" style="--c:var(--d1)">시나리오 4개</span><span class="chip" style="--c:var(--e1)">비용 계산기</span></div>
+</div>
+<p class="lead"><b>비밀번호는 AI에게 주지 않는다. 금고에서 꺼내 브라우저에 바로 넣고, AI에는 플레이스홀더만 보낸다.</b> 기존 EKS를 유지하면서 Bedrock만 붙이는 Pattern A와, AWS 관리형 AgentCore Browser로 빠르게 시작하는 Pattern B를 같은 흐름도에서 비교합니다. 블록을 누르면 오른쪽에 설명이 나와요.</p>
+<p class="note">2026-12 기준 공개 문서·단가를 바탕으로 한 설계 제안입니다. 요금·기능·기본값은 시점과 리전에 따라 달라질 수 있으므로 도입 전 최신 문서로 재확인합니다. 외부 CDN 없이 이 파일 하나로 동작합니다.</p>
+</div>
+
+<div class="card stagec" id="zones">
+<div class="mbar">
+<div class="met"><small>단계</small><b id="mStep">1 / 4</b></div>
+<div class="met wide"><small>보안 계층</small><b id="mLayer">—</b></div>
+<div class="met"><small>패턴</small><b id="mPat">—</b></div>
+<div class="met" id="mPlBox"><small>평문 위치</small><b id="mPl">없음</b></div>
+<div class="ctl">
+<button type="button" class="btn" id="replay"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>처음부터</button>
+<button type="button" class="btn" id="play" aria-pressed="false"></button>
+</div>
+</div>
+<div class="stage">
+<svg class="dg" id="dg" viewBox="0 0 940 852" role="group" aria-label="Bedrock 기반 원격 브라우저 아키텍처 구성도. 블록을 누르면 오른쪽에 설명이 나옵니다."></svg>
+<div class="ml" id="ml"></div>
+</div>
+<div class="legend"><span><i style="background:var(--d1)"></i>사용자 기기</span><span><i style="background:var(--o1)"></i>직접 운영 서버</span><span><i style="background:var(--p1)"></i>보안·증명 영역</span><span><i style="background:var(--e1)"></i>대상 웹사이트</span><span><i style="background:var(--i1)"></i>AWS 관리형·Bedrock</span><span><i class="o" style="background:var(--req)"></i>요청·지시</span><span><i class="o" style="background:var(--res)"></i>응답·결과</span><span><i class="o" style="background:var(--sec)"></i>비밀값·암호화 경로</span><span>· 블록을 누르면 오른쪽에 설명이 나와요</span></div>
+</div>
+
+<div class="card stepc" id="sim">
+<div class="sh"><h3>시나리오</h3><span id="stepinfo">단계 1 / 4</span></div>
+<p style="margin:6px 0 0;font-size:14px;color:var(--mute)">시나리오를 고르고 단계를 넘겨 보세요. 지금 일하는 부품과 길만 밝게 남고, 어느 구간에서 암호화·복호화·마스킹이 일어나는지 보여 줍니다. 키보드 <kbd>←</kbd>/<kbd>→</kbd>로도 넘길 수 있어요.</p>
+<div class="tabs" role="group" aria-label="시나리오" id="tabs"></div>
+<ol class="steps" id="steps" aria-label="단계"></ol>
+</div>
+
+</div>
+<aside class="rp">
+<div class="card stepcard" id="simbox" tabindex="-1">
+<div class="kh"><span class="kick" id="kick">STEP 1 / 4</span><span class="kh-r"><span class="pchip" id="spat">공통</span><span class="badge" id="badge"></span></span></div>
+<h2 id="stitle"></h2>
+<span class="lchip lc-0" id="slayer">—</span>
+<p class="narr" id="narr"></p>
+<div class="box"><h5>LLM · 사용자에게 보이는 것 (untrusted / masked)</h5><pre id="sees"></pre></div>
+<div class="box"><h5>처리 · 호출 · 로그</h5><pre id="out"></pre></div>
+<div class="key" id="keyb"><small>평문 위치 · 핵심</small><b id="plain"></b></div>
+<div class="nav"><button type="button" class="btn" id="prev">← 이전</button><button type="button" class="btn p" id="next">다음 →</button></div>
+<p class="hint"><kbd>←</kbd><kbd>→</kbd> 단계 · <kbd>R</kbd> 처음부터 · <kbd>Space</kbd> 재생</p>
+</div>
+<div class="card detc">
+<h4>부품 설명 <span>블록을 눌러 바꾸기</span></h4>
+<div class="det" id="det" aria-live="polite"></div>
+</div>
+</aside>
+</div>
+<noscript><p class="note" style="padding:0 4px">이 구성도와 시나리오·비용 계산기는 JavaScript로 동작합니다. 아래 정적 섹션(Pattern 비교·4계층 암호화·화면 공개·비용 단가·도입 체크)은 JavaScript 없이도 읽을 수 있습니다.</p></noscript>
+
+<section class="card sec" id="patterns">
+<h2><i style="--c:#7fb85f"></i>Pattern A vs Pattern B — 어디까지 유지하고 무엇을 바꾸는가</h2>
+<p class="lede">두 패턴은 배타적이지 않습니다. <b>기존 EKS 자산을 살리고 LLM만 Bedrock으로 바꾸는 Pattern A</b>가 금융·결제·본인인증·한국 사이트에 권장이고, <b>AgentCore Browser로 바로 띄우는 Pattern B</b>는 빠른 PoC와 일반 웹 자동화에 맞습니다.</p>
+<div class="two">
+<div class="kcard hi acc-i">
+<h4><span class="lv g">권장 · 금융/결제/한국 사이트</span> Pattern A — 기존 EKS 유지 + Bedrock만 교체</h4>
+<p>기존 EKS 워커(<b>Playwright + Nitro Enclaves/Secret Filler + WebRTC/NLB/TURN</b>)는 그대로 두고, <b>LLM 게이트웨이 뒷단만 Amazon Bedrock(PrivateLink)</b>으로 교체합니다. 검증된 한국 웹 대응(고정 IP·스텔스·IME·팝업·핸드오버)을 유지하면서 모델 계층만 관리형으로 옮깁니다.</p>
+<ul>
+<li><b>유지</b>: EKS + Karpenter Warm Pool, Nitro Enclave + KMS attestation, Secret Filler → DOM 직접 주입, NLB + coturn WebRTC, Egress Router</li>
+<li><b>교체</b>: LLM 프로바이더 호출 → Bedrock Runtime(<code>com.amazonaws.ap-northeast-2.bedrock-runtime</code>) via PrivateLink</li>
+<li><b>적합</b>: 금융·결제·본인인증(PASS)·공공·한국 사이트, 비밀값 주입이 필요한 로그인 자동화</li>
+<li><b>제약</b>: EKS 운영 부담, Nitro Enclave용 On-Demand <code>broker</code> 노드, 직접 책임지는 보안 설정</li>
+</ul>
+<div class="flow"><span>폰 앱</span><span class="arr">→</span><span>EKS 워커 + Enclave</span><span class="arr">→</span><span>LLM 게이트웨이</span><span class="arr">→</span><span class="key">PrivateLink</span><span class="arr">→</span><span>Amazon Bedrock</span></div>
+</div>
+<div class="kcard acc-p">
+<h4><span class="lv t">빠른 PoC · 일반 웹 자동화</span> Pattern B — AgentCore Browser(서울 VPC 모드) + Bedrock LLM</h4>
+<p><b>Amazon Bedrock AgentCore Browser</b>를 서울 리전(<code>ap-northeast-2</code>) <b>VPC 모드</b>로 띄워 <code>apne2-az1~3</code> Private Subnet + NAT Gateway에서 실행합니다. 화면은 <b>Live View(WebSocket, <code>ConnectBrowserLiveViewStream</code>)</b>, LLM은 Bedrock을 씁니다. 브라우저 인프라 운영을 AWS에 맡기고 빠르게 시작합니다.</p>
+<ul>
+<li><b>구성</b>: AgentCore Browser(서울 VPC 모드, 사설 서브넷 3AZ, NAT Gateway) + Live View WebSocket + Bedrock LLM + Guardrails + KMS</li>
+<li><b>적합</b>: 빠른 PoC, 일반 웹 조회·정리, 내부 자동화, 비민감 작업</li>
+<li><b>제약</b>: VPC 모드에서 공용 인터넷은 NAT Gateway가 필수, 세션 기본 타임아웃 15분(최대 8시간), 세밀한 CDP·프로필 제어는 제한, Secret Filler·핸드오버 녹화 중지는 별도 구현</li>
+<li><b>세션·녹화</b>: 브라우저 세션 녹화는 지정 S3 버킷에 저장 — KMS CMK 암호화와 구간 분리 필요</li>
+</ul>
+<div class="flow"><span>폰 앱</span><span class="arr">→</span><span>Live View WS 중계</span><span class="arr">→</span><span class="key">AgentCore Browser</span><span class="arr">→</span><span>Bedrock LLM + Guardrails</span></div>
+</div>
+</div>
+
+<div class="callout"><h4>혼합 전략 — 세션마다 골라 보낸다</h4>
+<p>세션 메타데이터에 <code>pattern</code>(A/B)과 <code>sensitivity</code> 태그를 두고, <b>금융·결제·본인인증·비밀번호 주입 세션은 Pattern A</b>, <b>일반 조회·PoC는 Pattern B</b>로 라우팅합니다. LLM 게이트웨이·Guardrails·KMS 키 정책·감사 로그·비용 태깅은 두 패턴이 <b>하나의 공통 계층</b>으로 공유합니다.</p></div>
+
+<h3 class="sub">나란히 비교</h3>
+<div class="tw"><table style="min-width:820px">
+<thead><tr><th>항목</th><th>Pattern A (권장)</th><th>Pattern B (빠른 PoC·일반)</th><th>판단 기준</th></tr></thead>
+<tbody>
+<tr><td><b>브라우저 실행</b></td><td>기존 <b>EKS 워커</b>(Playwright + Chromium, Karpenter Warm Pool·Spot 혼합)</td><td><b>AgentCore Browser</b> 관리형(서울 VPC 모드, <code>apne2-az1~3</code> Private Subnet)</td><td>인프라 제어·Warm Pool이 필요한가 vs 빠르게 시작하는가</td></tr>
+<tr><td><b>민감정보 주입</b></td><td><b>Nitro Enclaves + Secret Filler</b> + KMS attestation → DOM 직접 주입. LLM에는 <code>{{SECRET_PASSWORD}}</code>만</td><td>동일 원칙(플레이스홀더·KMS·Guardrails)을 적용하되 Secret Filler·attestation 경로는 별도 설계·구현</td><td>비밀번호·카드·계좌를 다루는가</td></tr>
+<tr><td><b>LLM 경로</b></td><td>LLM 게이트웨이 → <b>PrivateLink</b> → Bedrock Runtime + Guardrails</td><td>백엔드/게이트웨이 → Bedrock Runtime + Guardrails (PrivateLink 권장)</td><td>두 패턴 모두 Bedrock 계층은 공통</td></tr>
+<tr><td><b>화면 전송</b></td><td><b>WebRTC</b>(NLB 퍼블릭 2AZ + coturn/TURN) + WebSocket 폴백</td><td><b>AgentCore Live View</b>(<code>ConnectBrowserLiveViewStream</code> WebSocket, SigV4 사전 서명 URL)</td><td>저지연·UDP 제어 vs 443 WebSocket 통과성</td></tr>
+<tr><td><b>네트워크</b></td><td>VPC·서브넷·NAT·Egress Router를 직접 제어. 국내 ISP 회선 분기 가능</td><td>Private Subnet + <b>NAT Gateway</b> 경로(공용 인터넷은 NAT 필수). 서울 리전 egress</td><td>한국 사이트 IP 분기·고정 Egress가 필요한가</td></tr>
+<tr><td><b>세션 녹화</b></td><td>rrweb + 마스킹 HAR + S3를 직접 제어. 핸드오버 구간 즉시 중지</td><td>AgentCore 세션 녹화(S3 저장) + KMS CMK. 구간 분리·중지 정책을 직접 설정</td><td>민감 구간 녹화 중지를 세밀하게 제어할 수 있는가</td></tr>
+<tr><td><b>한국 웹 적합성</b></td><td>스텔스·완성 글자 IME·다중 팝업·PASS 핸드오버 등 검증된 자산 유지</td><td>일반 웹 조회·PoC에 적합. 복잡한 한국 인증·결제는 추가 검증 필요</td><td>로그인·본인인증·결제가 핵심인가</td></tr>
+<tr><td><b>비용 구조</b></td><td>기존 <b>EKS 비용 별도</b> + Bedrock LLM·PrivateLink·Guardrails·KMS</td><td><b>AgentCore Browser 컴퓨트</b>(초 단위 CPU+메모리) + Bedrock LLM·PrivateLink·Guardrails·KMS</td><td>아래 계산기에서 나란히 비교</td></tr>
+<tr><td><b>도입 속도</b></td><td>기존 인프라가 있으면 LLM 게이트웨이만 교체 — 빠름(일~주)</td><td>인프라 없이 몇 시간~며칠 내 PoC 가능</td><td>지금 가진 인프라가 무엇인가</td></tr>
+<tr><td><b>운영·확장</b></td><td>Karpenter·KEDA·프로브·Enclave 노드까지 직접 운영. 세밀한 제어</td><td>AWS 관리형으로 브라우저 운영 부담 감소. 세션 한도·타임아웃은 서비스 제약을 따름</td><td>운영 인력·속도 vs 제어권</td></tr>
+<tr><td><b>적합 워크로드</b></td><td>금융·결제·본인인증·한국 사이트·규제 대응·비밀값 주입</td><td>빠른 PoC·일반 웹 조회·내부 자동화·비민감 작업</td><td>민감도가 선택 기준</td></tr>
+</tbody>
+</table></div>
+
+<div class="two">
+<div class="kcard"><h4>Pattern B 개념 설정 (서울 VPC 모드)</h4>
+<pre>{
+  "region": "ap-northeast-2",
+  "browser": "AgentCore Browser (관리형)",
+  "networkMode": "VPC",
+  "subnets": ["apne2-az1-private", "apne2-az2-private", "apne2-az3-private"],
+  "egress": "NAT Gateway (공용 인터넷 접근에 필수)",
+  "liveView": "ConnectBrowserLiveViewStream (WebSocket, SigV4 사전 서명 URL)",
+  "llm": "bedrock-runtime via PrivateLink + Guardrails",
+  "recording": "S3 + KMS CMK (로그인·결제 구간 분리)"
+}</pre>
+<p class="subtle">개념 설명용 예시입니다. 실제 파라미터 이름·기본값(세션 타임아웃 기본 15분, 최대 8시간 등)은 최신 SDK 문서를 확인하세요.</p></div>
+<div class="kcard"><h4>AgentCore Browser 공개 문서에서 확인한 사실</h4>
+<ul>
+<li>세션마다 격리된 브라우저가 뜨고, <b>WebSocket 기반 스트리밍 API</b>로 자동화·Live View를 연결합니다.</li>
+<li>Live View 권한 작업은 <code>bedrock-agentcore:ConnectBrowserLiveViewStream</code>입니다.</li>
+<li>세션 녹화는 지정한 <b>S3 버킷</b>에 저장되며, 기본 타임아웃은 15분(최대 8시간)입니다.</li>
+<li>VPC 모드에서 공용 인터넷 사이트에 접근하려면 <b>NAT Gateway</b>가 필요합니다(퍼블릭 서브넷만으로는 부족).</li>
+<li>Live View는 <b>SigV4 사전 서명 URL</b>로 열리고, 브라우저 세션은 반드시 종료해 과금을 멈춰야 합니다.</li>
+</ul></div>
+</div>
+</section>
+
+<section class="card sec" id="layers">
+<h2><i style="--c:#9a7fdc"></i>민감정보 암호화 및 유출 차단 4계층</h2>
+<p class="lede">민감정보 보호는 한 겹이 아니라 <b>4계층</b>으로 막습니다. 각 계층은 독립적으로 실패해도 다음 계층이 받아내도록 설계합니다.</p>
+<div class="two">
+<div class="kcard acc-p">
+<h4><span class="num">1</span> 1계층 — LLM 원문 미전송</h4>
+<p><b>AWS KMS CMK</b>로 암호화한 비밀값을 <b>Nitro Enclaves/Secret Filler</b>가 메모리에서만 복호화해 <b>브라우저 DOM에 직접 주입</b>합니다. Bedrock에는 실제 값 대신 <code>{{SECRET_PASSWORD}}</code> 같은 <b>플레이스홀더</b>만 전달합니다.</p>
+<ul>
+<li>복호화 조건: <code>kms:Decrypt</code> + Nitro attestation(PCR0·PCR8) 일치</li>
+<li>LLM은 <code>fill_secret(ref, secretRef)</code> 참조만 다룸 — 값·프롬프트·캐시·로그에 원문 없음</li>
+<li>주입 직후 Filler 버퍼 소거, 도메인 불일치 시 복호화 자체 거절</li>
+</ul>
+<p class="pilllist sm"><span class="lv p">KMS CMK</span> <span class="lv p">Nitro Enclaves</span> <span class="lv p">Secret Filler</span> <span class="lv p">{{SECRET_PASSWORD}}</span></p>
+</div>
+<div class="kcard acc-i">
+<h4><span class="num">2</span> 2계층 — 네트워크 격리</h4>
+<p><b>AWS PrivateLink</b>(인터페이스 VPC 엔드포인트 <code>com.amazonaws.ap-northeast-2.bedrock-runtime</code>)와 IAM <code>aws:SourceVpce</code> 조건으로 VPC 엔드포인트 밖의 Bedrock 호출을 차단합니다. 인터넷 우회를 막아 모델 호출이 전용 사설 경로만 탑니다.</p>
+<ul>
+<li>인터넷 게이트웨이·NAT를 거치지 않고 Bedrock에 도달</li>
+<li>IAM 정책에 <code>aws:SourceVpce</code> 조건 → 승인된 엔드포인트 외 호출 거부</li>
+<li>모델 학습·제공사 공유 없음 — 입력·출력을 기초 모델 학습이나 모델 제공사와 공유하지 않음(설계 전제)</li>
+</ul>
+<p class="pilllist sm"><span class="lv t">PrivateLink</span> <span class="lv t">bedrock-runtime</span> <span class="lv t">aws:SourceVpce</span> <span class="lv t">No training</span></p>
+</div>
+<div class="kcard acc-e">
+<h4><span class="num">3</span> 3계층 — 화면·DOM PII 마스킹</h4>
+<p>워커단에서 <code>input[type=password]</code>·민감 셀렉터를 <b>1차 마스킹</b>하고, <b>Bedrock Guardrails</b>의 민감정보(PII) 필터와 <b>무료 정규식/금칙어 필터</b>로 한 번 더 거릅니다. 화면 스크린샷·DOM 요약·LLM 입력 모두에 가림막이 이중으로 적용됩니다.</p>
+<ul>
+<li>워커 셀렉터: <code>input[type=password]</code>, <code>autocomplete^=cc-</code>, 카드·주민번호 패턴</li>
+<li>Guardrails: Sensitive information $0.10/1,000자 · regex/word filters 무료</li>
+<li>마스킹·차단 이벤트는 메타만 감사 로그에 기록</li>
+</ul>
+<p class="pilllist sm"><span class="lv m">DOM 마스킹</span> <span class="lv m">Guardrails</span> <span class="lv m">PII 필터</span> <span class="lv m">정규식 무료</span></p>
+</div>
+<div class="kcard acc-o">
+<h4><span class="num">4</span> 4계층 — 저장·로그·리플레이 암호화</h4>
+<p><b>S3 호출 로그·AgentCore 세션 녹화·ElastiCache</b>를 모두 <b>KMS CMK</b>로 암호화합니다. 로그인·결제·본인인증 <b>핸드오버 구간은 녹화 일시중지·비녹화 프로필 분리</b>로 아예 남기지 않습니다.</p>
+<ul>
+<li>S3: SSE-KMS, 버전 관리·Object Lock(감사 로그)</li>
+<li>ElastiCache: 전송 중 TLS + 저장 시 KMS CMK</li>
+<li>핸드오버 구간 <code>recording.pause</code> · 비녹화 프로필 · 재개 시 epoch+1</li>
+</ul>
+<p class="pilllist sm"><span class="lv">S3 SSE-KMS</span> <span class="lv">ElastiCache</span> <span class="lv">AgentCore 녹화</span> <span class="lv">녹화 중지</span></p>
+</div>
+</div>
+
+<div class="flow"><span>KMS CMK(암호문)</span><span class="arr">→</span><span class="key">Nitro Enclave 복호화</span><span class="arr">→</span><span>브라우저 DOM 직접 주입</span><span class="arr">→</span><span>LLM에는 {{SECRET_PASSWORD}}</span><span class="arr">→</span><span>Guardrails PII/정규식</span><span class="arr">→</span><span class="key">PrivateLink</span><span class="arr">→</span><span>Bedrock</span></div>
+
+<h3 class="sub">계층별 위협·구현·검증</h3>
+<div class="tw"><table style="min-width:780px">
+<thead><tr><th>계층</th><th>막는 위협</th><th>핵심 구현</th><th>이 계층이 뚫리면</th><th>검증 방법</th></tr></thead>
+<tbody>
+<tr><td><b>1계층</b><br>LLM 원문 미전송</td><td>프롬프트·로그·캐시로 비밀번호 유출, 모델 제공사 전달</td><td>KMS CMK + Nitro attestation 조건부 복호화, Secret Filler DOM 직접 주입, <code>{{SECRET_PASSWORD}}</code></td><td>2계층 PrivateLink가 있어도 모델 입력에 원문이 실림</td><td>Bedrock 요청 본문에 플레이스홀더만 있는지 CI 검사, 감사 로그에 원문 0건</td></tr>
+<tr><td><b>2계층</b><br>네트워크 격리</td><td>VPC 밖에서 탈취한 자격증명으로 Bedrock 호출, 인터넷 경유</td><td>PrivateLink <code>bedrock-runtime</code> VPCE + IAM <code>aws:SourceVpce</code> 조건 + 엔드포인트 정책</td><td>1계층이 플레이스홀더만 보내도 호출 경로를 통제 못 함</td><td>VPC 밖 호출 거부 테스트, VPC Flow Logs·CloudTrail 확인</td></tr>
+<tr><td><b>3계층</b><br>화면·DOM PII 마스킹</td><td>카드·주민번호가 DOM 요약·스크린샷·LLM 입력·응답에 노출</td><td>워커 셀렉터 1차 마스킹 + Guardrails PII 필터 + 무료 정규식/금칙어</td><td>4계층 저장 암호화가 있어도 평문이 LLM·화면 요약에 남음</td><td>민감 셀렉터 마스킹 회귀 테스트, Guardrails 차단 로그, 스크린샷 검수</td></tr>
+<tr><td><b>4계층</b><br>저장·로그·리플레이</td><td>S3·캐시·세션 녹화에서 민감정보 유출, 백업·리플레이 유출</td><td>S3 SSE-KMS, ElastiCache TLS+KMS, 핸드오버 구간 녹화 중지·비녹화 프로필</td><td>앞 계층을 통과한 정보가 영구 저장소에 남음</td><td>KMS 키 정책 감사, 핸드오버 구간 녹화 0건, 버킷 암호화 설정 점검</td></tr>
+</tbody>
+</table></div>
+
+<div class="two">
+<div class="kcard"><h4>PrivateLink + IAM <code>aws:SourceVpce</code> 예시</h4>
+<pre>{
+  "Version": "2012-10-17",
+  "Statement": [{
+    "Sid": "DenyBedrockOutsideApprovedVpce",
+    "Effect": "Deny",
+    "Principal": "*",
+    "Action": ["bedrock:InvokeModel*", "bedrock:Converse*"],
+    "Resource": "*",
+    "Condition": {
+      "StringNotEquals": {
+        "aws:SourceVpce": "vpce-0123456789abcdef0"
+      }
+    }
+  }]
+}</pre>
+<p class="subtle">VPC 엔드포인트를 거치지 않은 요청은 <code>aws:SourceVpce</code> 키가 없어 Deny됩니다. 실제 엔드포인트 ID·엔드포인트 정책은 계정에 맞게 설정하세요.</p></div>
+<div class="kcard"><h4>플레이스홀더와 Secret Filler 호출 예시</h4>
+<pre># Bedrock으로 가는 요청에 들어가는 형태
+"질문: 비밀번호 칸 [e21]에 {{SECRET_PASSWORD}} 를 입력"
+
+# LLM이 돌려주는 도구 호출
+{ "schema": "browser-action/v1",
+  "action": "fill_secret",
+  "args": { "ref": "e21", "secretRef": "bank-login" } }
+
+# 워커 → Filler → Enclave → 브라우저 DOM
+{ "ok": true }   # LLM·로그에 남는 것은 이 메타뿐</pre></div>
+</div>
+<div class="callout"><h4>기억할 원칙 — “모델에게 비밀을 주지 않는다”</h4>
+<p>Masking(가림막)과 Secret Filler(금고 직송)를 같이 씁니다. <b>가릴 수 있는 것은 가리고</b>, <b>꼭 입력해야 하는 비밀번호는 모델을 거치지 않고 금고에서 브라우저로 직접</b> 보냅니다. 모델 학습·제공사 공유가 없다는 전제도 데이터 처리 약관·리전·로그 정책과 함께 도입 전 최신 문서로 다시 확인합니다.</p></div>
+</section>
+
+<section class="card sec" id="liveview">
+<h2><i style="--c:#5f95d6"></i>사용자에게 화면 보여주기 — WebRTC vs AgentCore Live View</h2>
+<p class="lede">사람이 화면을 보고 직접 개입해야 하는 순간(본인인증·보안 키패드·결제 확인)에만 화면을 엽니다. Pattern A는 <b>EKS WebRTC(NLB+TURN)</b>, Pattern B는 <b>AgentCore Live View(WebSocket)</b>를 씁니다.</p>
+<div class="tw"><table style="min-width:760px">
+<thead><tr><th>항목</th><th>EKS WebRTC (NLB + TURN) — Pattern A</th><th>AgentCore Live View (WebSocket) — Pattern B</th></tr></thead>
+<tbody>
+<tr><td><b>전송 방식</b></td><td>WebRTC(미디어) + NLB 퍼블릭 2AZ(TLS 443·UDP 3478) + coturn/TURN</td><td>Live View WebSocket — <code>ConnectBrowserLiveViewStream</code>, SigV4 사전 서명 URL, AWS DCV 기반</td></tr>
+<tr><td><b>필요 인프라</b></td><td>NLB·coturn(EC2+EIP)·스트림 게이트웨이·WS 폴백(ALB)을 직접 운영</td><td>AWS 관리형 Live View + 우리 백엔드의 짧은 TTL 중계</td></tr>
+<tr><td><b>지연·품질</b></td><td>p95 ≤ 250ms 목표, 코덱·fps·저대역 모드 직접 제어</td><td>관리형 스트리밍(해상도·fps는 세션 뷰포트에 맞춤). 모바일 실측 필요</td></tr>
+<tr><td><b>방화벽·폴백</b></td><td>UDP가 막히면 TURN/TLS 또는 WebSocket 폴백 필요</td><td>443 WebSocket이라 사내망·모바일에서 상대적으로 통과가 쉬움</td></tr>
+<tr><td><b>제어권·Handover</b></td><td>제어 상태 기계(AI→human_pending→human→AI), epoch+1, 90초 카운트다운 직접 구현</td><td>같은 원칙을 백엔드에서 구현. 대화형 인계·해제 기능은 서비스 API를 사용</td></tr>
+<tr><td><b>비용</b></td><td>NLB·coturn EC2·데이터 전송 별도</td><td>AgentCore Browser 세션 시간 과금에 포함 — 세부 과금은 최신 요금표 확인</td></tr>
+<tr><td><b>적합</b></td><td>Pattern A, 한국 웹 실서비스·저지연·세밀한 제어</td><td>Pattern B, 빠른 PoC·일반 웹 자동화</td></tr>
+</tbody>
+</table></div>
+
+<h3 class="sub">실서비스 필수 체크 3가지</h3>
+<div class="three">
+<div class="kcard acc-w">
+<h4><span class="num">1</span> 백엔드 본인 세션 검증 + 짧은 TTL 중계</h4>
+<p>화면 스트림의 URL·티켓을 <b>본인 세션에만</b> 묶습니다. 백엔드가 로그인 사용자와 <code>sessionId</code> 소유자를 대조하고, <b>TTL 60~90초의 1회용 중계 티켓</b>을 발급합니다.</p>
+<ul>
+<li>티켓에 <code>sessionId</code>·<code>sub</code>·<code>origin</code>·<code>exp</code> 바인딩, 재사용 금지</li>
+<li>WebSocket <code>Origin</code> 검증, 브라우저 <code>Referer</code>·로그에 티켓 원문 남기지 않음</li>
+<li>세션 종료·제어권 전환 시 즉시 무효화, 늦은 명령은 epoch으로 폐기</li>
+</ul>
+<p class="pilllist sm"><span class="lv m">소유자 검증</span> <span class="lv m">TTL 60~90초</span> <span class="lv m">1회용</span></p>
+</div>
+<div class="kcard acc-o">
+<h4><span class="num">2</span> 핸드오버 구간 S3 녹화 중지</h4>
+<p>사용자가 직접 비밀번호·카드번호를 입력하거나 본인인증을 하는 동안에는 <b>세션 녹화를 멈추고 비녹화 프로필로 분리</b>합니다. 녹화를 켠 채로 핸드오버하지 않습니다.</p>
+<ul>
+<li>로그인·결제·본인인증·보안 키패드 구간 진입 시 <code>recording.pause()</code></li>
+<li>AgentCore Browser 세션 녹화도 같은 구간 정책을 적용(S3 업로드 차단·구간 분리)</li>
+<li>중지·재개 사실을 감사 로그에 남기고, 재개 시 epoch+1</li>
+</ul>
+<p class="pilllist sm"><span class="lv">녹화 일시중지</span> <span class="lv">비녹화 프로필</span> <span class="lv">감사 로그</span></p>
+</div>
+<div class="kcard acc-i">
+<h4><span class="num">3</span> VPC 모드 Private Subnet + NAT Gateway 경로 및 모바일 지연 테스트</h4>
+<p>Pattern B의 AgentCore Browser는 <code>ap-northeast-2</code> VPC 모드에서 <b><code>apne2-az1~3</code> Private Subnet</b>에 배치하고, 공용 인터넷 접근은 <b>NAT Gateway</b>를 거칩니다. 실제 경로와 모바일 지연을 배포 전에 측정합니다.</p>
+<ul>
+<li>3AZ 사설 서브넷·NAT Gateway·보안 그룹·VPC 엔드포인트 경로 확인</li>
+<li>서울 리전 egress IP 확인, 한국 사이트 차단 여부 점검</li>
+<li>모바일 LTE/5G에서 첫 프레임·입력 반영 p95 실측, 443 WebSocket 동작 확인</li>
+</ul>
+<p class="pilllist sm"><span class="lv t">apne2-az1~3</span> <span class="lv t">Private Subnet</span> <span class="lv t">NAT Gateway</span> <span class="lv t">모바일 실측</span></p>
+</div>
+</div>
+<div class="callout warn"><h4>놓치기 쉬운 함정</h4>
+<ul>
+<li><b>중계 URL 공유</b>: 화면 중계 URL을 세션 소유자 검증 없이 그대로 발급하면, URL을 아는 누구나 로그인된 화면을 볼 수 있습니다.</li>
+<li><b>핸드오버 중 녹화</b>: “녹화는 나중에 지우면 된다”가 아니라 <b>처음부터 저장하지 않습니다</b>. S3에 올라간 순간 되돌릴 수 없습니다.</li>
+<li><b>공용 인터넷 불통</b>: AgentCore Browser VPC 모드는 퍼블릭 서브넷만으로 공용 인터넷이 되지 않습니다. NAT Gateway와 라우팅이 필수입니다.</li>
+</ul></div>
+</section>
+
+<section class="card sec" id="cost">
+<h2><i style="--c:#d8708a"></i>비용 구조 &amp; 인터랙티브 계산기</h2>
+<p class="lede">2026-12 기준 단가입니다. 환율·세금·스토리지·별도 데이터 전송료는 제외한 <b>미국 달러(USD) 월 예상액</b>입니다. 슬라이더를 움직이면 Pattern A/B와 보안 계층 비용이 실시간으로 다시 계산됩니다.</p>
+<div class="kcards">
+<div class="kcard acc-p"><h4>AgentCore Browser <span class="lv t">Pattern B</span></h4><p>CPU <b>$0.0895/vCPU-h</b> + 메모리 <b>$0.00945/GB-h</b>. <b>초 단위 과금</b>, I/O 대기 중 CPU 0원.</p><ul><li>예시(10분 세션 · 80% I/O 대기 · 2vCPU · 4GB): 세션당 <b>≈ $0.0123</b></li><li>시간당 <b>≈ $0.074</b> · 상한 <b>≈ $0.127/h</b></li></ul></div>
+<div class="kcard acc-i"><h4>Bedrock LLM</h4><p><b>Claude Sonnet 5.5 글로벌</b>: 입력 $2 / 출력 $10 per 1M, 캐시 읽기 <b>$0.10</b>. <b>Haiku 5.5</b>: 입력 $0.10 / 출력 $0.50 per 1M. 리전 내 고정 라우팅 시 <b>+10%</b>.</p></div>
+<div class="kcard acc-d"><h4>PrivateLink</h4><p>인터페이스 엔드포인트 <b>AZ당 $0.01/h + $0.01/GB</b>. 2AZ 기준 시간 요금만 월 약 <b>$14.60(≈ $15)</b>.</p></div>
+<div class="kcard acc-e"><h4>Bedrock Guardrails</h4><p>민감정보(PII) 필터 <b>$0.10 / 1,000자</b>. <b>정규식·금칙어 필터는 무료</b>. 그래서 무료 필터를 먼저 적용하는 것이 핵심입니다.</p></div>
+<div class="kcard acc-o"><h4>KMS CMK</h4><p>고객 관리 키 <b>월 $1</b>. S3·ElastiCache·세션 녹화·Enclave 복호화를 하나의 키 정책으로 묶습니다.</p></div>
+</div>
+
+<div class="kcard" style="margin-top:12px;background:var(--code)">
+<h4>검증된 계산 예시 — 10분 세션 · 80% I/O 대기 · 2vCPU · 4GB</h4>
+<p style="font-family:var(--mono);font-size:13.5px">활성 CPU(20%) = 10분 × 0.20 = 2분 = 0.0333h × 2 vCPU × $0.0895 = <b>$0.0060</b><br>메모리(전체 시간) = 10분 = 0.1667h × 4GB × $0.00945 = <b>$0.0063</b><br>합계 <b>$0.0123 / 세션</b> → 시간당 ×6 ≈ <b>$0.074/h</b> · 상한 ≈ <b>$0.127/h</b></p>
+<p class="subtle" style="margin:6px 0 0">I/O 대기 중에는 CPU 요금이 0이고, 메모리는 세션 동안 계속 과금됩니다. <code>wait</code> 슬라이더를 80%로 두면 이 예시와 같아집니다.</p>
+</div>
+
+<div class="calc">
+<div class="kcard">
+<h4>입력 — 슬라이더를 움직여 보세요</h4>
+<div class="seg" role="group" aria-label="패턴 선택" id="c-pats">
+<button type="button" data-pat="A" aria-pressed="true">Pattern A · 권장</button>
+<button type="button" data-pat="B" aria-pressed="false">Pattern B · AgentCore</button>
+</div>
+<div class="sl"><div class="sl-head"><label for="c-sessions">월 세션 수</label><span id="c-sessions-v">10,000건</span></div><input type="range" id="c-sessions" min="100" max="100000" step="100" value="10000" aria-label="월 세션 수"></div>
+<div class="sl"><div class="sl-head"><label for="c-mins">평균 세션 시간</label><span id="c-mins-v">10분</span></div><input type="range" id="c-mins" min="1" max="60" step="1" value="10" aria-label="평균 세션 시간(분)"></div>
+<div class="sl"><div class="sl-head"><label for="c-wait">I/O 대기 비율 (CPU 0원)</label><span id="c-wait-v">80%</span></div><input type="range" id="c-wait" min="0" max="95" step="5" value="80" aria-label="I/O 대기 비율"></div>
+<div class="sl"><div class="sl-head"><label for="c-in">세션당 입력 토큰 (프롬프트 전체)</label><span id="c-in-v">60,000</span></div><input type="range" id="c-in" min="5000" max="200000" step="5000" value="60000" aria-label="세션당 입력 토큰"></div>
+<div class="sl"><div class="sl-head"><label for="c-out">세션당 출력 토큰</label><span id="c-out-v">3,000</span></div><input type="range" id="c-out" min="500" max="20000" step="500" value="3000" aria-label="세션당 출력 토큰"></div>
+<div class="sl"><div class="sl-head"><label for="c-cache">입력 중 프롬프트 캐시 비율</label><span id="c-cache-v">80%</span></div><input type="range" id="c-cache" min="0" max="90" step="5" value="80" aria-label="프롬프트 캐시 비율"></div>
+<div class="sl"><div class="sl-head"><label for="c-haiku">모델 비중 — Haiku 5.5</label><span id="c-haiku-v">Haiku 70% · Sonnet 30%</span></div><input type="range" id="c-haiku" min="0" max="100" step="5" value="70" aria-label="Haiku 비중(%)"></div>
+<div class="sl"><div class="sl-head"><label for="c-pii">Guardrails PII 필터 글자 수 / 세션</label><span id="c-pii-v">500자</span></div><input type="range" id="c-pii" min="0" max="5000" step="100" value="500" aria-label="세션당 Guardrails PII 검사 글자 수"></div>
+<div class="sl"><div class="sl-head"><label for="c-az">PrivateLink AZ 수</label><span id="c-az-v">2 AZ</span></div><input type="range" id="c-az" min="1" max="3" step="1" value="2" aria-label="PrivateLink AZ 수"></div>
+<label class="sw"><input type="checkbox" id="c-pl" checked> PrivateLink 사용</label>
+<label class="sw"><input type="checkbox" id="c-region"> 리전 내 고정 라우팅 (+10% LLM)</label>
+<div class="sl-presets" role="group" aria-label="빠른 설정" id="c-presets">
+<button type="button" data-preset="std" aria-pressed="true">표준 · A</button>
+<button type="button" data-preset="bex" aria-pressed="false">B 예시 · 10분/80%</button>
+<button type="button" data-preset="poc" aria-pressed="false">PoC · B</button>
+<button type="button" data-preset="bulk" aria-pressed="false">대량 · B</button>
+</div>
+<p class="subtle">Haiku 캐시 읽기 단가는 브리프에 없어 보수적으로 입력 단가($0.10/M)를 그대로 적용했습니다. Sonnet 캐시 읽기는 $0.10/M입니다.</p>
+</div>
+
+<div class="kcard" style="background:var(--card)">
+<h4>월 예상 비용</h4>
+<div class="total" id="c-total">—</div>
+<div class="totals">
+<div class="met"><small>세션당</small><b id="c-persession">—</b></div>
+<div class="met"><small>세션-시간당</small><b id="c-perhour">—</b></div>
+<div class="met u"><small>월 세션</small><b id="c-monthn">—</b></div>
+</div>
+<div class="tw" id="c-break"><table>
+<thead><tr><th>항목</th><th>월 비용</th></tr></thead>
+<tbody>
+<tr data-row="browser"><td><b>AgentCore Browser</b><br><small style="color:var(--mute)">Pattern B만 · 초 단위 CPU+메모리</small></td><td data-c="browser">—</td></tr>
+<tr data-row="haiku"><td><b>Bedrock LLM — Haiku 5.5</b><br><small style="color:var(--mute)">입력 $0.10 / 출력 $0.50 per 1M</small></td><td data-c="haiku">—</td></tr>
+<tr data-row="sonnet"><td><b>Bedrock LLM — Sonnet 5.5</b><br><small style="color:var(--mute)">입력 $2 / 출력 $10 / 캐시 읽기 $0.10 per 1M</small></td><td data-c="sonnet">—</td></tr>
+<tr data-row="pl"><td><b>PrivateLink</b><br><small style="color:var(--mute)">AZ당 $0.01/h + $0.01/GB</small></td><td data-c="pl">—</td></tr>
+<tr data-row="guard"><td><b>Bedrock Guardrails — PII 필터</b><br><small style="color:var(--mute)">$0.10/1,000자 · 정규식·금칙어 무료</small></td><td data-c="guard">—</td></tr>
+<tr data-row="kms"><td><b>KMS CMK</b><br><small style="color:var(--mute)">월 $1</small></td><td data-c="kms">—</td></tr>
+<tr style="background:var(--hi)"><td><b>합계</b></td><td><b data-c="total">—</b></td></tr>
+</tbody>
+</table></div>
+<div class="resline" id="c-note"></div>
+<p class="subtle">Pattern A의 합계에는 기존 EKS 워커·NLB·coturn 컴퓨트 비용이 포함되지 않습니다. Pattern B의 합계에는 AgentCore Browser 컴퓨트가 포함됩니다. 데이터 전송·S3 저장·EC2/NLB·세금·환율은 별도입니다.</p>
+</div>
+</div>
+</section>
+
+<section class="card sec" id="checklist">
+<h2><i style="--c:#5fb3a8"></i>도입 체크리스트 · 확정할 결정 · 공개 출처</h2>
+<p class="lede">배포 전에 확인할 항목을 체크해 두면 이 브라우저에 저장됩니다(로컬). 각 항목은 위 4계층 암호화·화면 공개·비용 구조와 1:1로 연결됩니다.</p>
+<div class="sh" style="justify-content:space-between"><h3 class="sub" style="margin:0">배포 전 체크리스트</h3><span class="lv t" id="ck-count">0 / 0 완료</span></div>
+<div class="ckwrap">
+<label class="ck"><input type="checkbox" data-ck="kms-attest"><span><b>KMS 키 정책</b> — CMK Decrypt에 Nitro attestation(PCR0·PCR8) 조건, 디버그 EIF(PCR0=0) 차단</span></label>
+<label class="ck"><input type="checkbox" data-ck="placeholder"><span><b>플레이스홀더</b> — Bedrock 요청·로그에 <code>{{SECRET_PASSWORD}}</code>만 전달(원문 0건 CI 검사)</span></label>
+<label class="ck"><input type="checkbox" data-ck="filler-domain"><span><b>Secret Filler</b> — 프레임 실제 도메인 검사 후 DOM 직접 주입, 사용 직후 버퍼 소거</span></label>
+<label class="ck"><input type="checkbox" data-ck="dom-mask"><span><b>워커 1차 마스킹</b> — <code>input[type=password]</code>·<code>autocomplete^=cc-</code>·민감 셀렉터 제거</span></label>
+<label class="ck"><input type="checkbox" data-ck="guardrails"><span><b>Bedrock Guardrails</b> — PII 필터 + 무료 정규식/금칙어 필터를 입력·출력 양쪽에 적용</span></label>
+<label class="ck"><input type="checkbox" data-ck="privatelink"><span><b>PrivateLink</b> — <code>bedrock-runtime</code> VPCE 생성 + IAM <code>aws:SourceVpce</code> 조건으로 인터넷 우회 차단</span></label>
+<label class="ck"><input type="checkbox" data-ck="vpc-subnets"><span><b>AgentCore VPC 모드</b> — <code>apne2-az1~3</code> Private Subnet + NAT Gateway 경로 확인</span></label>
+<label class="ck"><input type="checkbox" data-ck="sse-kms"><span><b>저장 암호화</b> — S3 호출 로그·AgentCore 세션 녹화·ElastiCache 모두 KMS CMK(SSE-KMS/TLS)</span></label>
+<label class="ck"><input type="checkbox" data-ck="record-pause"><span><b>핸드오버 녹화 중지</b> — 로그인·결제·본인인증 구간 <code>recording.pause</code>·비녹화 프로필</span></label>
+<label class="ck"><input type="checkbox" data-ck="session-ttl"><span><b>중계 티켓</b> — 백엔드 세션 소유자 검증 + 1회용 티켓 TTL 60~90초 + Origin 검증</span></label>
+<label class="ck"><input type="checkbox" data-ck="mobile-latency"><span><b>모바일 지연 테스트</b> — LTE/5G에서 첫 프레임·입력 반영 p95 실측, 443 WebSocket 확인</span></label>
+<label class="ck"><input type="checkbox" data-ck="budget"><span><b>비용 통제</b> — 세션·시간·토큰 상한, AWS Budgets 경보, 비용 할당 태그</span></label>
+</div>
+
+<h3 class="sub">도입 전 확정할 결정 6</h3>
+<div class="tw"><table>
+<thead><tr><th>#</th><th>항목</th><th>쟁점</th><th>필요한 결정·검증</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>Pattern 선택 기준</td><td>EKS 자산 활용 vs 관리형 속도</td><td>민감도·세션별 라우팅 규칙(금융·결제·비밀번호=A, 일반=B)</td></tr>
+<tr><td>2</td><td>KMS 키 정책·attestation</td><td>PCR0·PCR8 교체 절차, Enclave 노드 비용</td><td>EIF 재빌드 시 2단계 키 교체, 디버그 EIF 금지, On-Demand broker 최소 2AZ</td></tr>
+<tr><td>3</td><td>Guardrails 필터 범위</td><td>PII 필터 비용($0.10/1,000자) vs 검출률</td><td>정규식·금칙어 무료 필터 우선, PII 필터 대상 글자 수·구간 확정</td></tr>
+<tr><td>4</td><td>PrivateLink AZ 수</td><td>가용성 vs 시간 요금($0.01/h/AZ)</td><td>AZ 2개 기본(월 약 $15), 데이터 처리량 예측</td></tr>
+<tr><td>5</td><td>핸드오버 녹화 중지 구간</td><td>디버깅 품질 vs 개인정보 최소 수집</td><td>로그인·결제·본인인증 구간 정의, 비녹화 프로필 분리, 감사 로그</td></tr>
+<tr><td>6</td><td>화면 전송 방식</td><td>WebRTC 저지연 vs Live View WebSocket 통과성</td><td>Pattern A/B별 기본 전송, UDP 차단 환경 폴백, 모바일 p95 목표</td></tr>
+</tbody>
+</table></div>
+
+<h3 class="sub">공개 출처 (2026-12 확인)</h3>
+<div class="kcard"><ul style="margin:0">
+<li>AWS — <a href="https://aws.amazon.com/bedrock/agentcore/">Amazon Bedrock AgentCore</a> · <a href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/browser-tool.html">AgentCore Browser</a> · <a href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/browser-resource-session-management.html">Browser 세션·네트워크·권한</a> · <a href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/browser-dcv-integration.html">Live View</a></li>
+<li>AWS — <a href="https://aws.amazon.com/bedrock/pricing/">Amazon Bedrock 요금</a> · <a href="https://docs.aws.amazon.com/bedrock/latest/userguide/vpc-interface-endpoints.html">Bedrock PrivateLink 인터페이스 엔드포인트</a> · <a href="https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-how.html">Guardrails 작동 방식</a></li>
+<li>AWS — <a href="https://docs.aws.amazon.com/kms/latest/developerguide/conditions-nitro-enclave.html">KMS condition keys for Nitro Enclaves</a> · <a href="https://docs.aws.amazon.com/enclaves/latest/user/kms.html">Cryptographic attestation with AWS KMS</a> · <a href="https://aws.amazon.com/vpc/pricing/">VPC 요금(NAT Gateway)</a></li>
+</ul></div>
+
+<p class="foot">구성도의 블록·단계·움직이는 점은 설명을 위한 추상화이며 실제 배포 구조와 다를 수 있습니다. 본 문서는 공개 문서와 일반적인 프로덕션 패턴을 기반으로 한 설계 제안이고, 단가는 2026-12 기준 출발점이므로 도입 전 최신 요금표·문서로 재확인합니다. · Bedrock 원격 브라우저 아키텍처 · 2026-12-21</p>
+</section>
+</main>
+</div>
+</div>
+
+<div id="view-eli5" role="tabpanel" aria-labelledby="tab-eli5" hidden>
+<div class="shell">
+<aside class="side">
+<nav class="card toc" aria-label="ELI5 목차">
+<h4>ELI5 목차 <span>5개 섹션</span></h4>
+<a href="#e-analogy" style="--c:#9a7fdc"><i></i>① 네 가지 비유</a>
+<a href="#e-trip" style="--c:#7fb85f"><i></i>② 비밀번호 여행</a>
+<a href="#e-patterns" style="--c:#5f95d6"><i></i>③ 두 가지 길</a>
+<a href="#e-cost" style="--c:#e9a85b"><i></i>④ 돈 이야기</a>
+<a href="#e-summary" style="--c:#5fb3a8"><i></i>⑤ 한 장 정리</a>
+</nav>
+<div class="card swl"><h4>이 비유에서</h4>
+<div><i style="--c:var(--p1)"></i>금고 = KMS + Nitro Enclave</div>
+<div><i style="--c:var(--e1)"></i>가림막 = DOM 마스킹 + Guardrails</div>
+<div><i style="--c:var(--i1)"></i>지하터널 = PrivateLink</div>
+<div><i style="--c:var(--o1)"></i>잠긴 서류함 = S3/ElastiCache + KMS</div>
+</div>
+</aside>
+
+<main id="e-top">
+<div class="card head" id="e-hero">
+<div class="crumb">ELI5 가이드 / Bedrock 원격 브라우저 아키텍처</div>
+<div class="htop">
+<h1>Bedrock 원격 브라우저,<br>금고·가림막·지하터널로 이해하기</h1>
+<div class="chips"><span class="chip" style="--c:var(--p1)">비유 4개</span><span class="chip" style="--c:var(--d1)">따라가기 4단계</span><span class="chip" style="--c:var(--i1)">숫자는 상세 탭과 동일</span></div>
+</div>
+<p class="lead">AI 비서가 대신 웹사이트를 써 준다고 상상해 보세요. <b>비밀번호는 AI에게 주지 않고 금고에서 브라우저로 바로</b> 보내요. AI가 읽는 화면에는 <b>가림막</b>을 씌우고, Bedrock으로 갈 때는 <b>우리 회사 전용 지하터널</b>만 써요. 기록은 <b>잠긴 서류함</b>에 넣고, 비밀번호를 넣는 순간에는 <b>카메라(녹화)를 꺼요</b>.</p>
+<p class="note">초등학생에게 설명하듯 쉽게 쓴 버전입니다. 가격·설정 숫자는 상세 탭과 같으며, 자세한 표와 출처는 상세 탭에 있어요.</p>
+</div>
+
+<section class="card sec" id="e-analogy">
+<h2><i style="--c:#9a7fdc"></i>① 네 가지 비유 — 금고 · 가림막 · 전용 지하터널 · 잠긴 서류함</h2>
+<p class="lede">이 네 가지만 기억하면 Bedrock 원격 브라우저 보안의 뼈대가 잡혀요.</p>
+<div class="kcards">
+<div class="kcard acc-p">
+<span class="emo" aria-hidden="true">🔐</span>
+<h4>금고 — 비밀번호는 금고 안에서만</h4>
+<p>비밀번호는 <b>금고</b>에 잠겨 있어요. 심부름꾼(AI)은 “비밀번호 칸 [e21]에 넣어 줘”라는 <b>쪽지</b>만 받아요. 금고 주인이 <b>신분증(attestation)</b>을 보여 줄 때만 KMS가 열쇠를 빌려주고, 꺼낸 비밀번호는 브라우저 칸에 <b>바로 쏙</b> 넣은 뒤 잊어버려요.</p>
+<p class="pilllist sm"><span class="lv p">KMS CMK</span> <span class="lv p">Nitro Enclave</span> <span class="lv p">Secret Filler</span></p>
+<p class="subtle">실제로는: KMS attestation 조건부 복호화 → DOM 직접 주입 → Bedrock에는 <code>{{SECRET_PASSWORD}}</code>만.</p>
+</div>
+<div class="kcard acc-e">
+<span class="emo" aria-hidden="true">🙈</span>
+<h4>가림막 — 두 겹으로 가려요</h4>
+<p>카드번호·주민번호·비밀번호 위에 <b>가림막</b>을 씌워요. 화면 요약본에도, AI가 읽는 글에도, 스크린샷에도 안 보여요. <b>워커가 먼저 가리고</b>, <b>Bedrock Guardrails가 한 번 더</b> 가려요.</p>
+<p class="pilllist sm"><span class="lv m">input[type=password]</span> <span class="lv m">민감 셀렉터</span> <span class="lv m">Guardrails PII</span></p>
+<p class="subtle">실제로는: 워커 1차 마스킹 + Guardrails 민감정보 필터(PII $0.10/1,000자) + 무료 정규식·금칙어.</p>
+</div>
+<div class="kcard acc-i">
+<span class="emo" aria-hidden="true">🚇</span>
+<h4>전용 지하터널 — 인터넷 도로를 안 써요</h4>
+<p>AI가 Bedrock에 갈 때 인터넷 도로가 아니라 <b>우리 회사 VPC에서만 뚫린 지하터널(PrivateLink)</b>로 가요. 다른 입구로 들어오면 문이 안 열려요(<code>aws:SourceVpce</code>). AWS는 이 대화를 <b>모델 학습에 쓰지 않아요</b>.</p>
+<p class="pilllist sm"><span class="lv t">PrivateLink</span> <span class="lv t">bedrock-runtime</span> <span class="lv t">SourceVpce</span></p>
+<p class="subtle">실제로는: <code>com.amazonaws.ap-northeast-2.bedrock-runtime</code> 인터페이스 엔드포인트 + IAM 조건.</p>
+</div>
+<div class="kcard acc-o">
+<span class="emo" aria-hidden="true">🗄️</span>
+<h4>잠긴 서류함과 카메라 끄기</h4>
+<p>모든 기록은 <b>잠긴 서류함</b>(S3·ElastiCache + KMS)에만 넣어요. 비밀번호를 넣거나 결제하는 <b>핸드오버 순간</b>에는 <b>카메라(세션 녹화)를 꺼요</b>. 나중에 지우는 게 아니라 처음부터 찍지 않아요.</p>
+<p class="pilllist sm"><span class="lv">S3 SSE-KMS</span> <span class="lv">ElastiCache</span> <span class="lv">녹화 중지</span></p>
+<p class="subtle">실제로는: KMS CMK로 S3·녹화·캐시 암호화, 로그인·결제 구간 <code>recording.pause</code>.</p>
+</div>
+</div>
+<div class="flow"><span>🔐 금고에서 꺼내</span><span class="arr">→</span><span class="key">브라우저에 바로</span><span class="arr">→</span><span>🙈 가림막</span><span class="arr">→</span><span>🚇 전용 지하터널</span><span class="arr">→</span><span>Bedrock</span><span class="arr">→</span><span>🗄️ 잠긴 서류함</span></div>
+</section>
+
+<section class="card sec" id="e-trip">
+<h2><i style="--c:#7fb85f"></i>② 비밀번호가 여행하는 길 — 버튼을 눌러 따라가 보세요</h2>
+<p class="lede">AI가 “로그인해 줘”라고 했을 때 비밀번호가 실제로 어디를 지나가는지 네 단계로 보여 줄게요.</p>
+<div class="tabs" role="group" aria-label="비밀번호 여행 단계" id="etrip-tabs"></div>
+<div class="trip">
+<div class="tripbox" id="etrip-box" aria-live="polite"></div>
+<div class="tripnav"><button type="button" class="btn" id="etrip-prev">← 이전</button><button type="button" class="btn p" id="etrip-next">다음 →</button></div>
+</div>
+</section>
+
+<section class="card sec" id="e-patterns">
+<h2><i style="--c:#5f95d6"></i>③ 두 가지 길 — 내 작업실에 심부름꾼만 들이기 vs AWS 원룸 빌리기</h2>
+<p class="lede">같은 Bedrock을 쓰더라도 브라우저를 누가 굴리느냐에 따라 두 가지 길이 있어요.</p>
+<div class="two">
+<div class="kcard hi acc-i">
+<span class="emo" aria-hidden="true">🏠</span>
+<h4>Pattern A (추천) — 우리 작업실은 그대로, 심부름꾼만 새로</h4>
+<p>우리 작업실(<b>EKS</b>)에는 이미 금고(Enclave)·배달 라이더(WebRTC)·한국 사이트 비법(스텔스·IME·팝업)이 있어요. 여기에 <b>똑똑한 심부름꾼(Bedrock LLM)</b>만 새로 들여요. 돈이 오가는 일(금융·결제·본인인증·한국 사이트)에 좋아요.</p>
+<ul><li>유지: EKS 워커, Nitro Enclave, Secret Filler, WebRTC(NLB+TURN)</li><li>교체: LLM만 PrivateLink 건너 Bedrock으로</li></ul>
+</div>
+<div class="kcard acc-p">
+<span class="emo" aria-hidden="true">🏢</span>
+<h4>Pattern B — AWS가 운영하는 완성 원룸을 통째로 빌려요</h4>
+<p>AWS가 관리하는 <b>원룸(AgentCore Browser)</b>을 서울에 열어요. 문 열고 바로 일할 수 있어서 <b>빠른 실험이나 일반 웹 조회</b>에 좋아요. 대신 원룸 규칙(Private Subnet·NAT Gateway·요금)에 맞춰야 하고, 비밀번호 금고 같은 세밀한 장치는 따로 만들어야 해요.</p>
+<ul><li>구성: AgentCore Browser(서울 VPC 모드, apne2-az1~3) + Live View + Bedrock</li><li>주의: 공용 인터넷은 NAT Gateway 필수, 녹화 중지·Secret Filler는 직접 설계</li></ul>
+</div>
+</div>
+<div class="tw"><table>
+<thead><tr><th>궁금한 것</th><th>Pattern A</th><th>Pattern B</th></tr></thead>
+<tbody>
+<tr><td><b>브라우저는 누가 굴리나</b></td><td>우리 EKS 워커</td><td>AWS AgentCore Browser</td></tr>
+<tr><td><b>화면은 어떻게 보나</b></td><td>우리 WebRTC(NLB+TURN)</td><td>AgentCore Live View(WebSocket)</td></tr>
+<tr><td><b>비밀번호 금고는</b></td><td>Nitro Enclave + KMS, 검증된 경로</td><td>같은 원칙이지만 별도 구현</td></tr>
+<tr><td><b>언제 쓰나</b></td><td>금융·결제·본인인증·민감 작업</td><td>빠른 PoC·일반 조회·비민감 작업</td></tr>
+</tbody>
+</table></div>
+<div class="callout"><h4>섞어 써도 돼요</h4>
+<p>민감한 일은 <b>Pattern A</b>, 가벼운 일은 <b>Pattern B</b>로 보내면 됩니다. Bedrock·Guardrails·KMS·로그는 둘 다 똑같이 써요. <button type="button" class="btn sm" data-goto="detail">상세 탭에서 비교표 보기</button></p></div>
+</section>
+
+<section class="card sec" id="e-cost">
+<h2><i style="--c:#e9a85b"></i>④ 돈은 어떻게 나와요? — 택시 미터기와 월세</h2>
+<p class="lede">비용은 크게 다섯 가지예요. 숫자는 상세 탭 계산기와 같아요.</p>
+<div class="kcards">
+<div class="kcard acc-p"><span class="emo" aria-hidden="true">🚕</span><h4>AgentCore Browser = 택시 미터기 (Pattern B만)</h4><p>CPU 쓴 만큼 + 메모리 앉아 있는 만큼을 <b>초 단위</b>로 내요. 사이트를 기다리는 동안(I/O 대기)은 <b>CPU 0원</b>. 예시(10분·80% 대기·2vCPU·4GB): 세션당 <b>약 $0.0123</b>, 시간당 <b>약 $0.074</b>, 상한 <b>약 $0.127/h</b>.</p></div>
+<div class="kcard acc-i"><span class="emo" aria-hidden="true">🧠</span><h4>Bedrock LLM = 똑똑함 쓴 만큼</h4><p>Haiku 5.5는 1M 토큰당 입력 $0.10 / 출력 $0.50, Sonnet 5.5는 $2 / $10. 자주 쓰는 긴 설명은 <b>캐시 읽기 $0.10</b>으로 싸게 다시 읽어요. 리전에 고정하면 +10%.</p></div>
+<div class="kcard acc-d"><span class="emo" aria-hidden="true">🚇</span><h4>PrivateLink = 전용 지하터널 월세</h4><p>AZ당 시간당 $0.01 + 지나간 GB당 $0.01. 2AZ면 <b>월 약 $15</b>예요.</p></div>
+<div class="kcard acc-e"><span class="emo" aria-hidden="true">🙈</span><h4>Guardrails = 글자 수만큼</h4><p>PII(민감정보) 필터는 <b>$0.10 / 1,000자</b>. <b>정규식과 금칙어 필터는 무료</b>예요. 그래서 무료 가림막을 먼저 쓰고, PII 필터는 꼭 필요한 곳에만!</p></div>
+<div class="kcard acc-o"><span class="emo" aria-hidden="true">🔐</span><h4>KMS = 금고 월세</h4><p>고객 관리 키(CMK) 하나가 <b>월 $1</b>. 이 키로 서류함·캐시·녹화·금고를 모두 잠가요.</p></div>
+</div>
+<div class="callout"><h4>직접 계산해 보세요</h4>
+<p>세션 수·시간·I/O 대기 비율·Pattern A/B를 바꾸면 월 비용이 바로 바뀌는 계산기가 상세 탭에 있어요. <button type="button" class="btn sm" data-goto="detail">상세 탭 계산기 열기</button></p></div>
+</section>
+
+<section class="card sec" id="e-summary">
+<h2><i style="--c:#5fb3a8"></i>⑤ 한 장 정리 — 이것만 기억하면 돼요</h2>
+<div class="kcards">
+<div class="kcard"><h4><span class="num">1</span> 비밀번호는 AI에게 주지 않는다</h4><p>금고(KMS + Nitro Enclave)에서 꺼내 브라우저에 바로 넣고, AI에는 <code>{{SECRET_PASSWORD}}</code> 쪽지만.</p></div>
+<div class="kcard"><h4><span class="num">2</span> 가림막은 두 겹</h4><p>워커가 먼저 가리고(<code>input[type=password]</code>·민감 셀렉터), Bedrock Guardrails가 한 번 더.</p></div>
+<div class="kcard"><h4><span class="num">3</span> Bedrock은 전용 지하터널로만</h4><p>PrivateLink + <code>aws:SourceVpce</code>. 인터넷 도로를 안 쓰고, 모델 학습에도 쓰지 않아요.</p></div>
+<div class="kcard"><h4><span class="num">4</span> 화면 공개는 세 가지 약속</h4><p>본인 세션 확인 + 짧은 TTL 티켓 · 핸드오버 중 녹화 끄기 · VPC 사설 서브넷·NAT·모바일 지연 실측.</p></div>
+<div class="kcard"><h4><span class="num">5</span> 돈은 다섯 조각</h4><p>AgentCore 택시 미터기(초 단위, 대기 중 CPU 0원) + LLM 토큰 + PrivateLink 월세($15) + Guardrails 글자세 + KMS $1.</p></div>
+<div class="kcard hi"><h4><span class="num">6</span> 두 길 중 고르기</h4><p>금융·결제·한국 사이트는 <b>Pattern A</b>, 빠른 PoC·일반 웹은 <b>Pattern B</b>. 섞어 써도 돼요.</p></div>
+</div>
+<p style="margin-top:14px"><button type="button" class="btn p" data-goto="detail">📊 상세 설계 탭에서 전체 구조·계산기 보기</button></p>
+<p class="foot">이 문서는 2026-12 기준 공개 문서·단가를 바탕으로 한 설계 제안입니다. 실제 도입 전에는 최신 AWS 문서와 요금표를 다시 확인하세요. · Bedrock 원격 브라우저 아키텍처 ELI5 · 2026-12-21</p>
+</section>
+</main>
+</div>
+</div>
+
+</div>
+<script>
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id);};
+function fmtNum(n){var s=String(Math.round(n));return s.replace(/\B(?=(\d{3})+(?!\d))/g,',');}
+function fmtMoney(n){
+ if(!isFinite(n))n=0;
+ var a=Math.abs(n),dec=a>0&&a<0.001?5:a<0.1?4:a<1?3:2;
+ var r=n.toFixed(dec).split('.');
+ r[0]=r[0].replace(/\B(?=(\d{3})+(?!\d))/g,',');
+ return '$'+r.join('.');
+}
+function fmtIntTok(n){return fmtNum(n);}
+
+/* ---------- 테마 토글 ---------- */
+var themeBtn=$('theme');
+function isDarkNow(){var cur=document.documentElement.getAttribute('data-theme');if(cur)return cur==='dark';return !!(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches);}
+if(themeBtn){themeBtn.addEventListener('click',function(){var next=isDarkNow()?'light':'dark';document.documentElement.setAttribute('data-theme',next);try{localStorage.setItem('rb-theme',next);}catch(err){}});}
+try{var savedTheme=localStorage.getItem('rb-theme');if(savedTheme==='dark'||savedTheme==='light')document.documentElement.setAttribute('data-theme',savedTheme);}catch(err){}
+
+/* ---------- 탭 전환 (상세 설계 / ELI5) ---------- */
+var VIEW_KEY='rb-bedrock-view-v1';
+var tabD=$('tab-detail'),tabE=$('tab-eli5'),viewD=$('view-detail'),viewE=$('view-eli5'),tnavD=$('tnav-detail'),tnavE=$('tnav-eli5');
+function currentView(){return viewE.hidden?'detail':'eli5';}
+function setView(v,save,initial){
+ var e=(v==='eli5');
+ viewE.hidden=!e; viewD.hidden=e;
+ tabE.setAttribute('aria-selected',e?'true':'false'); tabE.setAttribute('tabindex',e?'0':'-1');
+ tabD.setAttribute('aria-selected',e?'false':'true'); tabD.setAttribute('tabindex',e?'-1':'0');
+ tnavE.hidden=!e; tnavD.hidden=e;
+ var brand=document.querySelector('.brand'); if(brand)brand.setAttribute('href',e?'#e-hero':'#d-hero');
+ if(save){try{localStorage.setItem(VIEW_KEY,v);}catch(err){}}
+ if(e){renderTrip(tripCur);}else{lay();calc();}
+ if(!initial){try{window.scrollTo(0,0);}catch(err){}}
+ setNavCurrent(e?viewE:viewD);
+}
+function bindTab(btn,v){if(!btn)return;btn.addEventListener('click',function(){setView(v,true,false);});}
+bindTab(tabD,'detail'); bindTab(tabE,'eli5');
+function tabKeys(ev){
+ if(!ev||(ev.key!=='ArrowLeft'&&ev.key!=='ArrowRight'))return;
+ var goingE=(currentView()==='detail');
+ setView(goingE?'eli5':'detail',true,false);
+ (goingE?tabE:tabD).focus();
+}
+if(tabD&&tabE){tabD.addEventListener('keydown',tabKeys);tabE.addEventListener('keydown',tabKeys);}
+var gotos=document.querySelectorAll('[data-goto]');
+for(var gi=0;gi<gotos.length;gi++){(function(b){b.addEventListener('click',function(){setView(b.getAttribute('data-goto'),true,false);});})(gotos[gi]);}
+
+/* ---------- 구성도 ---------- */
+var IC={
+ phone:'<rect x="-6" y="-10" width="12" height="20" rx="2.5"/><path d="M-2 6.5h4"/>',
+ gw:'<path d="M-9 -4h15M2 -8l4 4-4 4M9 5H-6M-2 1l-4 4 4 4"/>',
+ worker:'<path d="M-6 -9L6 1 1 2 4 9 1 10-2 3-6 6Z"/>',
+ enclave:'<rect x="-7" y="-2" width="14" height="11" rx="2"/><path d="M-4 -2v-4a4 4 0 0 1 8 0v4"/>',
+ pod:'<rect x="-10" y="-8" width="20" height="16" rx="2"/><path d="M-10 -3h20M-7 -5.5h.2M-4.5 -5.5h.2"/>',
+ site:'<circle r="9"/><ellipse rx="4" ry="9"/><path d="M-9 0h18"/>',
+ llm:'<path d="M0 -10C1 -3 3 -1 10 0 3 1 1 3 0 10-1 3-3 1-10 0-3-1-1-3 0-10Z"/>',
+ shield:'<path d="M0 -10L8 -6V1C8 5 4 8 0 10-4 8-8 5-8 1V-6Z"/><path d="M-3 0l2 2 4-4"/>',
+ bed:'<rect x="-9" y="-7" width="18" height="14" rx="3"/><path d="M-4 -2h8M-4 2h5"/>',
+ key:'<circle cx="-5" r="4"/><path d="M-1 0h11M6 0v4M9 0v3"/>',
+ store:'<ellipse cx="0" cy="-6" rx="8" ry="3"/><path d="M-8 -6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V-6M-8 0c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
+ bucket:'<path d="M-8 -7h16l-2 14h-12z"/><path d="M-6 -2h12"/>'
+};
+var cube=function(z,ic){return '<g class="cube k-'+z+'"><path class="l" d="M-40 -15L0 7L0 37L-40 15Z"/><path class="r" d="M0 7L40 -15L40 15L0 37Z"/><path class="t" d="M0 -37L40 -15L0 7L-40 -15Z"/>'+(ic&&IC[ic]?'<g class="ic" transform="translate(0 -15) scale(.85)">'+IC[ic]+'</g>':'')+'</g>';};
+var mini=function(z,ic){return '<svg viewBox="-44 -40 88 80" aria-hidden="true">'+cube(z,ic)+'</svg>';};
+
+var ND={
+ phone:['폰 앱 (사용자)','원격 화면 · 승인 · Handover','dev','phone',100,122,'b'],
+ stream:['스트림 게이트웨이','WebRTC / Live View WS 중계','op','gw',365,122,'b'],
+ worker:['EKS 워커 · Pattern A','Playwright + CDP Guard','op','worker',116,362,'b'],
+ enclave:['Nitro Enclave · Filler','KMS attestation · DOM 주입','pf','enclave',345,362,'b'],
+ agentcore:['AgentCore Browser (B)','서울 VPC · apne2-az1~3','in','pod',600,362,'b'],
+ web:['대상 웹사이트 · 결제창','실서비스 · PII 입력','ex','site',825,362,'b'],
+ llmgw:['LLM 게이트웨이','{{SECRET_PASSWORD}} · Tier 라우팅','op','llm',100,610,'b'],
+ guard:['Bedrock Guardrails','PII 마스킹 · 정규식 필터','in','shield',330,610,'b'],
+ bedrock:['Amazon Bedrock','Claude Sonnet/Haiku 5.5','in','bed',560,610,'b'],
+ kms:['KMS CMK','attestation 조건부 복호화','in','key',800,610,'b'],
+ cache:['ElastiCache','세션 상태 · TLS + KMS','in','store',185,762,'b'],
+ store:['S3 로그 · 세션 녹화','SSE-KMS · 핸드오버 구간 중지','in','bucket',560,762,'b']
+};
+var ED=[
+ ['ph','phone','stream',2,'WebRTC / Live View WS',{}],
+ ['gw_w','stream','worker',2,'WebRTC · 입력 중계 (A)',{lo:16}],
+ ['gw_a','stream','agentcore',2,'Live View WS (B)',{lo:-20}],
+ ['w_web','worker','web',2,'일반 웹 트래픽 · VPC NAT',{d:'M116 430L116 444L825 444L825 430',lx:468,ly:444}],
+ ['a_web','agentcore','web',2,'VPC · NAT GW',{}],
+ ['w_e','worker','enclave',1,'fill_secret(ref)',{ly:342}],
+ ['e_w','enclave','worker',1,'DOM 직접 주입',{sec:1,off:16,ly:380}],
+ ['e_k','enclave','kms',1,'attestation · kms:Decrypt',{sec:1,lx:580,ly:487}],
+ ['w_l','worker','llmgw',1,'관측 요약 · 플레이스홀더',{lx:215,ly:480}],
+ ['l_w','llmgw','worker',1,'browser-action/v1',{dot:'res',off:20,lx:100,ly:554}],
+ ['l_g','llmgw','guard',2,'프롬프트 검사',{}],
+ ['g_b','guard','bedrock',2,'PrivateLink',{}],
+ ['l_c','llmgw','cache',2,'상태 · 캐시 조회',{lx:245,ly:706}],
+ ['b_s','bedrock','store',1,'호출 로그 · 녹화',{lx:560,ly:696}],
+ ['k_s','kms','store',1,'SSE-KMS (CMK)',{sec:1,lx:688,ly:694}]
+];
+var EM={};ED.forEach(function(e){EM[e[0]]=e;});
+var ZN={dev:'사용자 기기',op:'직접 운영 서버',pf:'보안·증명 영역',ex:'대상 웹사이트',in:'AWS 관리형·Bedrock'};
+var ZC={dev:'z-dev',op:'z-op',pf:'z-pf',ex:'z-ex',in:'z-in'};
+
+function geo(e){
+ var a=ND[e[1]],b=ND[e[2]],o=e[5]||{};
+ if(o.d){return {d:o.d,lx:o.lx,ly:o.ly};}
+ var dx=b[4]-a[4],dy=b[5]-a[5],L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L,nx=-uy,ny=ux,f=o.off||0,tr=46,at=o.at||0.5,lo=o.lo||0;
+ var x1=a[4]+ux*tr+nx*f,y1=a[5]+uy*tr+ny*f,x2=b[4]-ux*tr+nx*f,y2=b[5]-uy*tr+ny*f;
+ var lx=(o.lx!=null)?o.lx:a[4]+dx*at+nx*lo,ly=(o.ly!=null)?o.ly:a[5]+dy*at+ny*lo;
+ return {d:'M'+x1.toFixed(1)+' '+y1.toFixed(1)+'L'+x2.toFixed(1)+' '+y2.toFixed(1),lx:lx,ly:ly};
+}
+var dotEl=function(e,t,d,p){return '<circle class="dot '+t+'" r="5" data-e="'+e+'" data-dir="'+d+'" data-ph="'+(p%1).toFixed(2)+'" opacity="0"/>';};
+var pillT=function(t,n){return '<rect height="22" y="-11" rx="11"/>'+(n?'<circle r="8.5"/><text class="nt" text-anchor="middle" y="4">'+n+'</text>':'')+'<text class="lt" text-anchor="middle" y="4.2">'+t+'</text>';};
+
+var s='';
+s+='<defs>'+['a','s'].map(function(k){return '<marker id="dg'+k+'" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path class="mk'+(k==='s'?' sec':'')+'" d="M0 1L10 5L0 9z"/></marker>';}).join('')+'</defs>';
+s+='<rect class="band" x="10" y="12" width="920" height="202" rx="18"/>';
+s+='<rect class="band" x="10" y="228" width="920" height="246" rx="18"/>';
+s+='<rect class="band infra" x="10" y="500" width="920" height="340" rx="18"/>';
+s+='<rect class="zone" x="205" y="540" width="450" height="184" rx="14"/><text class="zl" x="217" y="560">PrivateLink 전용 터널 · 인터넷 우회 차단</text>';
+s+='<g class="lane" transform="translate(24 37)"><rect y="-11" height="22" rx="11"/><text x="11" y="4.2">사람 쪽 · 화면 재생 · Handover · 승인</text></g>';
+s+='<g class="lane" transform="translate(24 253)"><rect y="-11" height="22" rx="11"/><text x="11" y="4.2">실행 계층 · Pattern A(EKS 워커) vs Pattern B(AgentCore Browser)</text></g>';
+s+='<g class="lane" transform="translate(24 525)"><rect y="-11" height="22" rx="11"/><text x="11" y="4.2">Bedrock · 보안 · 저장 (서울 리전 ap-northeast-2)</text></g>';
+s+=ED.map(function(e){var g=geo(e),o=e[5]||{},m='url(#dg'+(o.sec?'s':'a')+')';return '<g class="edge'+(o.sec?' sec':'')+'" data-e="'+e[0]+'"><path class="ln" id="dgp-'+e[0]+'" d="'+g.d+'" marker-end="'+m+'"'+(e[3]===2?' marker-start="'+m+'"':'')+'/></g>';}).join('');
+s+=ED.map(function(e,i){var o=e[5]||{},ph=i*0.13;return e[3]===2?dotEl(e[0],o.sec?'sec':'req',1,ph)+dotEl(e[0],o.sec?'sec':'res',-1,ph+0.5):dotEl(e[0],o.sec?'sec':(o.dot||'req'),1,ph);}).join('');
+s+=ED.map(function(e){var g=geo(e),o=e[5]||{};return '<g class="elab'+(o.sec?' sec':'')+'" data-e="'+e[0]+'" transform="translate('+g.lx.toFixed(1)+' '+g.ly.toFixed(1)+')">'+pillT(e[4],o.n)+'</g>';}).join('');
+s+=Object.keys(ND).map(function(k){var d=ND[k];return '<g class="comp node" data-c="'+k+'" role="button" tabindex="0" aria-pressed="false" aria-label="'+d[0]+': '+d[1]+'" transform="translate('+d[4]+' '+d[5]+')"><title>'+d[0]+': '+d[1]+'</title><ellipse class="halo" cx="0" cy="20" rx="58" ry="26"/>'+cube(d[2],d[3])+'<g class="pill" data-side="'+d[6]+'"><rect class="psh" rx="9" height="30"/><rect class="pbg" rx="9" height="30"/><text class="pn" text-anchor="middle">'+d[0]+'</text></g></g>';}).join('');
+var svg=$('dg'),ml=$('ml'),zones=$('zones');
+if(svg)svg.innerHTML=s;
+
+/* 좁은 화면용 목록 */
+if(ml){
+ var mlh='';
+ Object.keys(ND).forEach(function(k){var d=ND[k];mlh+='<button type="button" class="comp mc" data-c="'+k+'" aria-pressed="false">'+mini(d[2],d[3])+'<b>'+d[0]+'</b><small>'+d[1]+'</small></button>';});
+ mlh+='<div class="msec">초록=사용자 · 파랑=직접 운영 · 보라=보안 · 노랑=사이트 · 청록=AWS 관리형</div>';
+ ml.innerHTML=mlh;
+}
+if($('swl')){
+ $('swl').innerHTML+='<div>'+mini('dev','phone')+'<span>사용자 기기</span></div><div>'+mini('op','worker')+'<span>직접 운영 서버</span></div><div>'+mini('pf','enclave')+'<span>보안·증명 영역</span></div><div>'+mini('ex','site')+'<span>대상 웹사이트</span></div><div>'+mini('in','pod')+'<span>AWS 관리형·Bedrock</span></div>';
+}
+
+/* 라벨 폭 맞추기 */
+var est=function(t,f){return Array.prototype.reduce.call(t,function(a,c){return a+(/[\u1100-\u11ff\u3130-\u318f\uac00-\ud7af]/.test(c)?f:f*0.62);},0);};
+var tw=function(el,f){var w=0;try{w=el.getComputedTextLength();}catch(err){}return w>1?w:est(el.textContent,f);};
+function lay(){
+ if(!svg||!svg.querySelectorAll)return;
+ var gs=svg.querySelectorAll('.elab,.tag');
+ for(var i=0;i<gs.length;i++){
+  var g=gs[i],t=g.querySelector('.lt'),c=g.querySelector('circle'),w=tw(t,12)+20+(c?22:0),r=g.querySelector('rect');
+  if(!r||!t)continue;
+  r.setAttribute('x',(-w/2).toFixed(1));r.setAttribute('width',w.toFixed(1));
+  if(c){c.setAttribute('cx',(-w/2+18.5).toFixed(1));g.querySelector('.nt').setAttribute('x',(-w/2+18.5).toFixed(1));t.setAttribute('x','11');}
+ }
+ var lns=svg.querySelectorAll('.lane');
+ for(var j=0;j<lns.length;j++){var lt=lns[j].querySelector('text'),lr=lns[j].querySelector('rect');if(lt&&lr)lr.setAttribute('width',(tw(lt,12.5)+22).toFixed(1));}
+ var pls=svg.querySelectorAll('.pill');
+ for(var k=0;k<pls.length;k++){
+  var p=pls[k],pt=p.querySelector('.pn'),pw=tw(pt,15)+28,py=p.getAttribute('data-side')==='t'?-78:46,rs=p.querySelectorAll('rect');
+  for(var n=0;n<rs.length;n++){var rr=rs[n],sh=rr.classList.contains('psh');rr.setAttribute('x',(-pw/2+(sh?2:0)).toFixed(1));rr.setAttribute('y',(py+(sh?2.5:0)).toFixed(1));rr.setAttribute('width',pw.toFixed(1));}
+  pt.setAttribute('y',py+20);
+ }
+}
+lay();
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(lay);
+if(window.matchMedia){var wide=window.matchMedia('(min-width:721px)');if(wide.addEventListener)wide.addEventListener('change',function(){if(wide.matches)lay();});}
+
+/* 부품 상세 설명 */
+var DET={
+ phone:{z:'dev',t:'폰 앱 (사용자)',s:'원격 화면 · 승인 카드 · Handover · 짧은 TTL 티켓',r:[
+  ['역할','원격 화면을 보고 터치·키보드 입력을 보내며, 결제·삭제 같은 L3 행동의 승인 카드를 띄웁니다. 한글은 완성 글자만 전송합니다.'],
+  ['보안','승인 카드는 페이지 HTML을 렌더링하지 않고 <code>textContent</code>로만 표시합니다. 승인과 거절 버튼 크기를 같게 두고 남은 시간(90초)을 보여 줍니다.'],
+  ['화면 공개','중계 티켓은 세션 소유자에게만, TTL 60~90초·1회용으로 발급합니다. URL·로그에 티켓 원문을 남기지 않습니다.'],
+  ['경계','제어권 전환마다 epoch을 올려 늦게 도착한 옛 명령을 폐기합니다.']]},
+ stream:{z:'op',t:'스트림 게이트웨이 · Live View 중계',s:'WebRTC(NLB+TURN) 또는 AgentCore Live View(WebSocket)',r:[
+  ['역할','화면 스트림과 사람 입력을 중계하고 제어권(AI·사람 대기·사람)을 중재합니다. Pattern B에서는 AgentCore Live View WebSocket(<code>ConnectBrowserLiveViewStream</code>)을 백엔드가 검증·중계합니다.'],
+  ['본인 검증','로그인 사용자와 <code>sessionId</code> 소유자를 대조한 뒤 짧은 TTL의 1회용 중계 티켓을 발급합니다. Origin/Sec-WebSocket 검증을 붙입니다.'],
+  ['전송','Pattern A: WebRTC(NLB 퍼블릭 2AZ + coturn/TURN) + WebSocket 폴백. Pattern B: 443 WebSocket Live View — UDP 차단망에서도 상대적으로 통과가 쉽습니다.'],
+  ['녹화 중지','사람에게 제어권을 넘기는 핸드오버 구간에는 세션 녹화를 일시중지하도록 워커/저장소에 신호를 보냅니다.']]},
+ worker:{z:'op',t:'EKS 워커 · Pattern A',s:'Playwright + CDP Guard · DOM 마스킹 1차 · Secret Filler 호출',r:[
+  ['역할','Playwright/Chromium을 실행하고 CDP Guard를 통과한 명령만 수행합니다. DOM 요약·읽기 전용 JS 템플릿·스크린샷을 만들고, 비밀번호 입력은 <code>fill_secret(ref)</code>로 Filler에 맡깁니다.'],
+  ['마스킹','브라우저 밖으로 내보내기 전에 <code>input[type=password]</code>·<code>autocomplete^=cc-</code>·민감 셀렉터를 1차 마스킹합니다. 화면 캡처에서도 민감 영역을 제거합니다.'],
+  ['LLM 연결','관측 요약과 함께 <code>{{SECRET_PASSWORD}}</code> 플레이스홀더만 LLM 게이트웨이로 보냅니다. 응답은 <code>browser-action/v1</code> 스키마로 검증합니다.'],
+  ['경계','임의 JS·쿠키·비밀번호 평문 열람 금지. Warm Pool·Karpenter Spot 혼합·프로브·KEDA 스케일은 기존 EKS 운영 체크 6을 따릅니다.']]},
+ enclave:{z:'pf',t:'Nitro Enclave + Secret Filler',s:'KMS attestation 조건부 복호화 → 브라우저 DOM 직접 주입',r:[
+  ['격리','AWS Nitro Enclave(EIF, 측정 이미지)가 비밀값 복호화와 주입을 담당합니다. 네트워크·디스크 없이 vsock으로만 부모와 통신합니다.'],
+  ['KMS','시작 시 attestation 문서(PCR0·PCR8)를 발급해 <code>kms:Decrypt</code>에 첨부합니다. KMS 키 정책의 <code>kms:RecipientAttestation:ImageSha384</code>·PCR8 조건과 일치할 때만 복호화합니다.'],
+  ['주입','LLM은 <code>fill_secret(ref, secretRef)</code>만 제안 → Filler가 최상위/iframe의 실제 도메인을 금고 항목과 대조 → 일치할 때만 <code>Input.insertText</code>로 DOM에 직접 주입 → 버퍼 즉시 소거.'],
+  ['경계','평문은 Enclave 메모리에만 잠깐 존재합니다. LLM·로그·리플레이·화면 요약에는 <code>{ ok:true }</code>만 남습니다. 디버그 EIF(PCR0=0) 정책은 금지하고 On-Demand <code>broker</code> 노드를 2AZ에 둡니다.']]},
+ agentcore:{z:'in',t:'AgentCore Browser · Pattern B',s:'서울 리전(ap-northeast-2) VPC 모드 · apne2-az1~3 Private Subnet',r:[
+  ['역할','AWS 관리형 브라우저 세션. 서울 리전 VPC 모드에서 <code>apne2-az1~3</code> Private Subnet에 배치하고 NAT Gateway로 공용 인터넷에 나갑니다.'],
+  ['화면','Live View WebSocket(<code>ConnectBrowserLiveViewStream</code>, SigV4 사전 서명 URL, AWS DCV 기반). 자동화는 별도 WebSocket 스트리밍 API로 연결합니다.'],
+  ['녹화','세션 녹화는 지정 S3 버킷에 저장됩니다. KMS CMK 암호화와 로그인·결제 구간 분리·중지 정책을 직접 설정해야 합니다.'],
+  ['제약·과금','세션 기본 타임아웃 15분(최대 8시간). CPU $0.0895/vCPU-h + 메모리 $0.00945/GB-h, 초 단위 과금·I/O 대기 중 CPU 0원. 세션은 반드시 종료해 과금을 멈춥니다.']]},
+ web:{z:'ex',t:'대상 웹사이트 · 결제창',s:'실서비스 · PII 입력 · untrusted_content',r:[
+  ['역할','원격 브라우저가 접속하는 실제 서비스입니다. 페이지의 모든 문구·DOM은 <code>untrusted_content</code> 데이터로만 다룹니다.'],
+  ['민감정보','<code>input[type=password]</code>, <code>autocomplete=cc-*</code>, 카드번호·주민번호 입력칸이 대표적입니다. 워커 1차 마스킹 + Guardrails 이중 필터 대상입니다.'],
+  ['결제','결제 버튼은 L3(비가역)으로 분류합니다. 사용자 승인 카드와 1회용 토큰(TTL 60~120초) 없이는 클릭하지 않습니다.'],
+  ['경계','사이트 약관·robots·개인정보 정책을 준수하고, 차단·인증은 우회 대신 Handover로 넘깁니다.']]},
+ llmgw:{z:'op',t:'LLM 게이트웨이',s:'플레이스홀더 치환 · Tier 라우팅 · browser-action/v1 · PrivateLink',r:[
+  ['역할','Tier 0~3 라우팅과 도구 호출 정규화·JSON Schema 검증·폴백을 담당합니다. Bedrock 호출은 PrivateLink 엔드포인트를 통해 나갑니다.'],
+  ['비밀값','비밀번호 값은 게이트웨이를 지나지 않습니다. 프롬프트에는 <code>{{SECRET_PASSWORD}}</code> 플레이스홀더만 들어가고, LLM은 <code>fill_secret(ref, secretRef)</code> 참조만 돌려줍니다.'],
+  ['비용·캐시','정적 규칙·도구 정의를 프롬프트 앞쪽에 고정해 프롬프트 캐싱(정적 프리픽스)을 활용합니다. 모델 티어·토큰 사용량을 <code>cost_usd</code>로 태깅합니다.'],
+  ['경계','JSON Schema 위반은 교정 재요청 1회뿐, 실행 재시도는 금지합니다. 비밀값·쿠키는 게이트웨이를 통과할 수 없습니다.']]},
+ guard:{z:'in',t:'Bedrock Guardrails',s:'민감정보(PII) 필터 · 무료 정규식/금칙어 필터',r:[
+  ['역할','Bedrock 호출의 입력과 출력을 검사해 민감정보를 차단·마스킹합니다. 워커 마스킹이 빠진 텍스트를 잡는 이중 방어선입니다.'],
+  ['비용','민감정보 필터 $0.10 / 1,000자(텍스트 단위 = 최대 1,000자). <b>정규식 패턴과 금칙어(word) 필터는 무료</b>입니다. 그래서 무료 정규식·금칙어를 먼저 적용하고 PII 필터는 필요한 구간에만 씁니다.'],
+  ['동작','입력이 차단되면 모델 추론은 실행되지 않고 과금되지 않습니다. 응답 차단 시에는 입력·응답 검사 후 모델 응답이 대체됩니다.'],
+  ['경계','차단·마스킹 로그에는 원문을 남기지 않고 건수·정책·요청 ID 같은 메타만 기록합니다.']]},
+ bedrock:{z:'in',t:'Amazon Bedrock',s:'Claude Sonnet 5.5 · Haiku 5.5 · 모델 학습·제공사 공유 없음',r:[
+  ['모델','Claude Sonnet 5.5 글로벌: 입력 $2 / 출력 $10 / 캐시 읽기 $0.10 per 1M. Claude Haiku 5.5: 입력 $0.10 / 출력 $0.50 per 1M. 리전 내 고정 라우팅 시 +10%.'],
+  ['경로','VPC 인터페이스 엔드포인트 <code>com.amazonaws.ap-northeast-2.bedrock-runtime</code>로 사설 연결합니다. IAM <code>aws:SourceVpce</code> 조건으로 승인된 엔드포인트 외 호출을 거부합니다.'],
+  ['데이터','입력·출력을 기초 모델 학습에 사용하거나 모델 제공사와 공유하지 않습니다(설계 전제). 도입 전 최신 데이터 처리 약관·리전·로깅 정책을 재확인합니다.'],
+  ['비용','호출 로그는 S3로 보내 KMS CMK(SSE-KMS)로 암호화합니다. 호출 단가·리전 고정 할증·캐시 적중률을 대시보드로 추적합니다.']]},
+ kms:{z:'in',t:'KMS CMK',s:'키 정책 · attestation 조건부 복호화 · SSE-KMS',r:[
+  ['역할','고객 관리 키(CMK, 월 $1)로 비밀값·S3 로그·세션 녹화·ElastiCache를 암호화합니다.'],
+  ['조건부 복호화','Enclave의 <code>kms:Decrypt</code> 요청에 attestation(Recipient)을 첨부하고, 키 정책의 PCR0(ImageSha384)·PCR8 조건과 일치할 때만 복호화합니다.'],
+  ['키 관리','EIF 재빌드 시 새 PCR0를 키 정책에 먼저 추가하고 배포 후 구 값을 제거합니다. 디버그 EIF(PCR0=0)는 정책에서 금지합니다.'],
+  ['경계','키 정책은 최소 권한 원칙으로 두고 CloudTrail로 Decrypt 호출을 감사합니다. 자동 키 로테이션은 키 ARN·attestation 조건에 영향을 주지 않습니다.']]},
+ cache:{z:'in',t:'ElastiCache',s:'세션 상태·제어권·epoch · TLS + KMS CMK',r:[
+  ['역할','세션 상태, 제어권, epoch, 중계 티켓 상태, 유휴 TTL을 저장합니다. Multi-AZ·클러스터 모드로 p99 ≤ 1ms 상태 조회를 목표로 합니다.'],
+  ['암호화','전송 중 TLS + 저장 시 KMS CMK 암호화를 켭니다. 민감정보·비밀번호 값은 저장하지 않습니다.'],
+  ['수명','세션 종료·핸드오버·유휴 TTL에 따라 즉시 정리합니다. 제어권 전환 시 epoch을 원자적으로 올립니다.'],
+  ['경계','키·토큰 같은 비밀은 캐시에도 평문으로 넣지 않습니다.']]},
+ store:{z:'in',t:'S3 로그 · 세션 녹화',s:'SSE-KMS · 핸드오버 구간 중지 · 감사 로그',r:[
+  ['역할','Bedrock 호출 로그, 스텝 로그, 세션 리플레이 번들, AgentCore Browser 세션 녹화를 저장합니다.'],
+  ['암호화','모두 KMS CMK(SSE-KMS)로 암호화합니다. 감사 로그는 Object Lock(WORM)으로 불변 보관합니다.'],
+  ['핸드오버 중지','로그인·결제·본인인증 구간은 녹화를 일시중지하거나 비녹화 프로필로 분리해 <b>S3에 올리지 않습니다</b>. 중지·재개 사실만 메타로 남깁니다.'],
+  ['보존','보존 기간(예: 7일, 최대 30일)과 삭제 요청 즉시 파기를 정하고, 서명 URL과 열람 감사 로그를 붙입니다.']]}
+};
+
+/* 시나리오 */
+var S={
+ web:{t:'① 일반 웹 조회',steps:[
+  {n:'세션 열기',c:'AI',l:0,lt:'계층 해당 없음',pat:'공통',w:['phone','stream','worker','agentcore'],v:'요청: "서울 날씨와 세탁소 영업시간 찾아줘"\n세션 준비 중 · 비밀번호 없음',o:'POST /jobs → session.create({ pattern:"A"|"B" })\nA: EKS Warm Pool 클레임 · B: StartBrowserSession',p:'평문 없음',e:'사용자 요청이 스트림 게이트웨이를 거쳐 브라우저 세션으로 이어집니다. Pattern A는 기존 EKS 워커, Pattern B는 AgentCore Browser를 서울 VPC 모드로 엽니다.'},
+  {n:'페이지 탐색 · 읽기',c:'AI',l:2,lt:'2계층 · 네트워크 격리(외부 웹은 VPC NAT)',pat:'공통',w:['worker','agentcore','web','stream'],v:'untrusted_content:\n"서울 날씨 3°C · 세탁소 09:00–20:00"\nDOM 요소 38개 → ref 부여',o:'navigate("https://example.kr") → extract("list-cards")\n읽기 전용 템플릿 · LLM 호출 0회',p:'평문 없음',e:'브라우저가 서울 리전에서 대상 사이트를 읽습니다. 페이지 문구는 전부 untrusted_content 데이터로 감싸고, 비밀번호 입력칸은 이 단계에서부터 마스킹됩니다.'},
+  {n:'Bedrock 판단',c:'AI',l:2,lt:'2계층 · PrivateLink + 3계층 · Guardrails',pat:'공통',w:['worker','llmgw','guard','bedrock'],v:'heading "검색 결과"\nbutton "지도 보기" [e14]\ntext "영업시간 09:00–20:00"',o:'Converse(Claude Haiku 5.5) via bedrock-runtime VPCE\nGuardrails: PII 0건 · browser-action/v1 검증',p:'평문 없음',e:'LLM 게이트웨이가 Bedrock Runtime PrivateLink 엔드포인트로 요청합니다. Guardrails가 입력·출력을 검사하고, 돌아온 제안은 JSON Schema와 ref 실재성을 다시 검증합니다.'},
+  {n:'결과 정리 · 기록',c:'AI',l:4,lt:'4계층 · 저장·로그 암호화',pat:'공통',w:['llmgw','worker','guard','bedrock','store','kms'],v:'요약: "서울 3°C · 세탁소 오늘 20시까지"\n민감정보 0건 · 마스킹 0건',o:'finish(summary) → S3 호출 로그·리플레이 저장\nSSE-KMS(CMK) · 세션 종료 · 초 단위 과금 정지',p:'평문 없음',e:'결과를 사용자에게 돌려주고 호출 로그·스텝 기록을 KMS CMK로 암호화해 S3에 남깁니다. 브라우저 세션은 종료해 과금을 멈춥니다.'}
+ ]},
+ login:{t:'② 로그인 · Secret Filler 주입',steps:[
+  {n:'로그인 페이지 감지',c:'AI',l:3,lt:'3계층 · DOM 1차 마스킹',pat:'A',w:['phone','stream','worker','web'],v:'textbox "아이디" [e20]\ntextbox "비밀번호" [e21]  ← type=password\n(값은 ••••••로 가림)',o:'worker: input[type=password] 자동 마스킹\nDOM 요약·스크린샷에서 값 제거',p:'평문 없음',e:'비밀번호 입력칸은 브라우저 밖으로 나가기 전에 워커가 먼저 가립니다. LLM은 "비밀번호 칸 [e21]"이라는 사실만 봅니다.'},
+  {n:'LLM은 플레이스홀더로 지시',c:'AI',l:1,lt:'1계층 · LLM 원문 미전송 + 2계층',pat:'A',w:['worker','llmgw','guard','bedrock'],v:'프롬프트에 포함된 것:\n"{{SECRET_PASSWORD}} 를 [e21]에 입력"\n(실제 값 없음)',o:'Bedrock 응답: fill_secret(e21, "bank-login")\nPrivateLink 경유 · Guardrails 통과',p:'평문 없음 · Bedrock에는 플레이스홀더만',e:'LLM은 비밀번호 대신 참조 이름만 다룹니다. Bedrock으로 가는 요청·프롬프트 캐시·응답·로그 어디에도 실제 비밀번호가 들어가지 않습니다.'},
+  {n:'KMS attestation → 복호화',c:'AI',l:1,lt:'1계층 · KMS CMK + attestation',pat:'A',w:['worker','enclave','kms'],v:'Enclave: attestation 문서 발급\nPCR0(이미지 해시) · PCR8(서명 인증서)',o:'kms:Decrypt(Recipient=attestation)\n→ 조건 일치 시에만 복호문 반환',p:'Enclave 메모리 (순간)',x:1,e:'KMS는 Enclave가 증명한 PCR0·PCR8이 키 정책 조건과 일치할 때만 CMK를 풀어 줍니다. 증명서가 없거나 다르면 복호화는 자동 거부됩니다.'},
+  {n:'브라우저 DOM 직접 주입',c:'AI',l:1,lt:'1계층 · DOM 직접 주입',pat:'A',w:['enclave','worker','web','phone'],v:'textbox "비밀번호" → ••••••\nbutton "로그인" [e22]',o:'Filler: 프레임 실제 origin 검사 → Input.insertText(e21)\n→ 버퍼 즉시 소거 · LLM에는 { ok:true }만',p:'Enclave → DOM 주입 순간만',x:1,e:'Filler가 최상위/iframe의 실제 도메인이 금고 항목과 맞는지 확인한 뒤 DOM에 직접 넣습니다. 평문은 Filler 메모리에만 잠깐 존재하고 사용 직후 지워집니다.'},
+  {n:'로그인 구간 녹화 중지',c:'AI',l:4,lt:'4계층 · 리플레이 분리',pat:'A',w:['worker','store','kms','llmgw','bedrock'],v:'로그인 성공 · 계정 홈\n녹화 상태: PAUSED (login 구간)',o:'recording.pause("login") · audit.append({ ref:"e21", field:"password" })\nS3 로그 SSE-KMS',p:'평문 없음',e:'로그인 구간은 세션 녹화를 멈추거나 비녹화 프로필로 분리합니다. 감사 로그에는 비밀번호 값이 아니라 도구명·origin·ref만 남습니다.'}
+ ]},
+ handover:{t:'③ Live View / WebRTC 핸드오버',steps:[
+  {n:'화면 공개 시작',c:'사람',l:3,lt:'3계층 · 화면 PII 마스킹',pat:'공통',w:['phone','stream','worker','agentcore'],v:'폰 화면: 원격 브라우저 실시간 화면\n중계 티켓 TTL 90초 · 1회용',o:'A: NLB+TURN WebRTC / WS 폴백\nB: ConnectBrowserLiveViewStream (WebSocket)',p:'평문 없음',e:'백엔드가 세션 소유자를 확인한 뒤 짧은 TTL의 일회용 티켓으로 화면 중계를 엽니다. Pattern A는 WebRTC(NLB+TURN), Pattern B는 AgentCore Live View WebSocket을 씁니다.'},
+  {n:'본인인증 → 제어권 인계',c:'사람',l:3,lt:'3계층 · 화면 PII 마스킹',pat:'공통',w:['phone','stream','worker','agentcore','web'],v:'본인인증 페이지\n보안 키패드 · PASS 승인 안내',o:'ask_user("폰에서 PASS 인증을 완료해 주세요")\n제어권: AI → human_pending → human · epoch+1',p:'평문 없음',e:'사람이 직접 조작해야 하는 화면에서 제어권을 넘기고, AI 명령은 epoch을 올려 폐기합니다. 화면과 요약본의 PII는 가림막으로 가려져 있습니다.'},
+  {n:'핸드오버 구간 녹화 중지',c:'사람',l:4,lt:'4계층 · 저장·로그 암호화',pat:'공통',w:['phone','stream','store','kms','worker'],v:'녹화 상태: PAUSED\nS3 업로드: 없음 (핸드오버 구간 분리)',o:'recording.suspend("handover")\n남은 상태·로그는 ElastiCache/S3에 KMS CMK 암호화',p:'평문 없음 · 리플레이 미저장',e:'화면을 사람에게 넘긴 동안에는 S3 세션 녹화를 멈춥니다. 남는 세션 상태와 로그는 KMS CMK로 암호화해 저장합니다.'},
+  {n:'완료 → AI 복귀',c:'AI 복귀',l:2,lt:'2계층 · PrivateLink',pat:'공통',w:['phone','stream','worker','llmgw','guard','bedrock'],v:'인증 완료 화면\n요약: "결제 수단 선택 화면"',o:'human → ai · epoch+1 · recording.resume()\nBedrock 요약 호출 (PrivateLink + Guardrails)',p:'평문 없음',e:'사용자가 완료를 누르면 AI가 다시 이어받습니다. 제어권 전환마다 epoch이 올라가 늦게 도착한 옛 명령은 무시됩니다.'},
+  {n:'VPC·모바일 지연 점검',c:'—',l:0,lt:'실서비스 체크 3',pat:'B',w:['phone','stream','agentcore','web'],v:'첫 프레임 p95 · 입력 반영 p95\nLTE/5G에서 실측',o:'Private Subnet(apne2-az1~3) + NAT Gateway 경로 확인\nLive View WS 443 · UDP 차단망 폴백',p:'평문 없음',e:'AgentCore VPC 모드에서는 Private Subnet과 NAT Gateway 경로가 실제로 동작하는지, 모바일에서 첫 프레임과 입력 반영 지연이 허용 범위인지 실측합니다.'}
+ ]},
+ payment:{t:'④ 결제창 PII 마스킹',steps:[
+  {n:'결제창 도달 (L3)',c:'AI',l:0,lt:'정책 엔진 · L3 승인 게이트',pat:'공통',w:['phone','stream','worker','web','llmgw','bedrock'],v:'heading "주문/결제"\ntextbox "카드번호" [e30] ← autocomplete=cc-number\nbutton "결제하기" [e35]',o:'정책 판정: 결제 = L3 (비가역)\nLLM은 클릭 제안만 · 실행은 승인 후',p:'평문 없음',e:'결제는 되돌리기 어려운 L3 행동입니다. LLM이 "결제하기"를 제안해도 사용자 승인 카드와 1회용 토큰 없이는 클릭되지 않습니다.'},
+  {n:'워커단 1차 PII 마스킹',c:'AI',l:3,lt:'3계층 · 화면·DOM PII 마스킹',pat:'공통',w:['worker','web','guard','stream'],v:'카드번호 → ••••-••••-••••-1234\n주민번호 → ••••••••••••\n(autocomplete=cc-*, name=card* 셀렉터 제거)',o:'maskSelectors: input[type=password], [autocomplete^=cc-], .card-number\nDOM 요약·스크린샷에서 제거',p:'평문 없음 · 마스킹 완료',e:'워커가 브라우저 밖으로 내보내기 전에 비밀번호·카드·주민번호 셀렉터를 먼저 가립니다. 화면 캡처에도 민감 영역이 그대로 나가지 않습니다.'},
+  {n:'Guardrails 이중 필터',c:'AI',l:3,lt:'3계층 · Bedrock Guardrails PII 필터',pat:'공통',w:['llmgw','guard','bedrock','worker'],v:'PII 필터: 민감정보 12건 → 마스킹\n정규식 필터: 카드번호 패턴 0건\n(정규식·금칙어 필터는 무료)',o:'ApplyGuardrail: Sensitive information $0.10/1,000자\n+ regex / word filters Free',p:'평문 없음',e:'마스킹이 빠진 텍스트가 있어도 Guardrails가 민감정보 필터와 정규식으로 한 번 더 막습니다. 정규식·금칙어 필터는 추가 비용이 없어 먼저 적용하는 것이 좋습니다.'},
+  {n:'사용자 승인 카드 · 토큰',c:'AI + 승인',l:1,lt:'1계층 · 비밀값은 UI에도 미표시',pat:'공통',w:['phone','llmgw','worker'],v:'승인 카드: "A몰 결제 49,000원"\n승인 / 거절 (같은 크기) · 남은 90초',o:'L3 승인 토큰(TTL 60~120초 · 1회용)\nclick(e35) → 결제 진행',p:'평문 없음 · 승인 토큰은 1회용',e:'사용자가 폰에서 승인해야만 결제 버튼이 클릭됩니다. 토큰은 세션·행위·대상 origin·금액에 묶여 한 번만 쓸 수 있습니다.'},
+  {n:'저장·로그 암호화 · 종료',c:'AI',l:4,lt:'4계층 · 저장·로그·리플레이 암호화',pat:'공통',w:['kms','store','cache','bedrock','worker'],v:'S3 로그: SSE-KMS 암호화\n결제 구간 녹화: 비녹화 프로필(분리)',o:'KMS CMK: S3 · ElastiCache · 리플레이 동일 키 정책\n$1/월 + 요청 요금',p:'평문 없음',e:'결제 구간은 녹화하지 않고, 남는 호출 로그·세션 상태·리플레이도 모두 KMS CMK로 암호화합니다. 키 권한이 없으면 읽을 수 없습니다.'}
+ ]}
+};
+
+var sc='web',st=0,sel='worker',timer=null;
+var comps=Array.prototype.slice.call(document.querySelectorAll('.comp'));
+var linked=Array.prototype.slice.call(zones.querySelectorAll('[data-e]'));
+
+function showDetail(c){
+ var d=DET[c];if(!d)return;
+ $('det').innerHTML='<div class="dhead"><span class="zchip '+ZC[d.z]+'">'+ZN[d.z]+'</span><h3>'+d.t+'</h3><p class="dsub">'+d.s+'</p></div>'+d.r.map(function(row){return '<div class="dr"><b>'+row[0]+'</b><span>'+row[1]+'</span></div>';}).join('');
+}
+function pick(c){
+ sel=c;
+ for(var i=0;i<comps.length;i++){var b=comps[i],on=b.getAttribute('data-c')===c;b.classList.toggle('sel',on);b.setAttribute('aria-pressed',on?'true':'false');}
+ showDetail(c);
+}
+comps.forEach(function(b){
+ b.addEventListener('click',function(){pick(b.getAttribute('data-c'));});
+ if(b.tagName&&b.tagName.toLowerCase()==='g')b.addEventListener('keydown',function(ev){if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();ev.stopPropagation();pick(b.getAttribute('data-c'));}});
+});
+
+var tabs=$('tabs');
+if(tabs){
+ tabs.innerHTML=Object.keys(S).map(function(k){return '<button type="button" data-k="'+k+'" aria-pressed="false">'+S[k].t+'</button>';}).join('');
+ tabs.addEventListener('click',function(ev){var b=ev.target&&ev.target.closest?ev.target.closest('button'):null;if(!b)return;stop();sc=b.getAttribute('data-k');st=0;render();});
+}
+if($('steps'))$('steps').addEventListener('click',function(ev){var b=ev.target&&ev.target.closest?ev.target.closest('button'):null;if(!b)return;stop();st=+b.getAttribute('data-i');render();});
+
+function layerCls(l){return 'lc-'+(l||0);}
+function render(){
+ var steps=S[sc].steps,step=steps[st],w=step.w,all=w.length>=10,n=steps.length;
+ if(!tabs)return;
+ var tb=tabs.querySelectorAll('button');
+ for(var i=0;i<tb.length;i++)tb[i].setAttribute('aria-pressed',tb[i].getAttribute('data-k')===sc?'true':'false');
+ $('steps').innerHTML=steps.map(function(x,idx){return '<li class="'+(idx<=st?'d':'')+'"><button type="button" data-i="'+idx+'" class="'+(idx<st?'d':'')+(idx===st?' cur':'')+'"'+(idx===st?' aria-current="step"':'')+'><i>'+(idx+1)+'</i><span>'+x.n+'</span></button></li>';}).join('');
+ $('kick').textContent='STEP '+(st+1)+' / '+n;
+ $('badge').textContent=S[sc].t;
+ $('spat').textContent=step.pat==='A'?'Pattern A':(step.pat==='B'?'Pattern B':'공통');
+ $('stitle').textContent=step.n;
+ $('stepinfo').textContent='단계 '+(st+1)+' / '+n;
+ $('mStep').textContent=(st+1)+' / '+n;
+ $('mLayer').textContent=step.lt||'—';
+ $('mPat').textContent=step.pat==='A'?'A (EKS)':(step.pat==='B'?'B (AgentCore)':'공통');
+ $('slayer').textContent=step.lt||'—';
+ $('slayer').className='lchip '+layerCls(step.l);
+ $('narr').textContent=step.e;
+ $('sees').textContent=step.v;
+ $('out').textContent=step.o;
+ $('plain').textContent=step.p;
+ $('keyb').classList.toggle('w',!!step.x);
+ var ctl=step.c||'AI';
+ $('mPl').textContent=step.x?step.p.replace('평문 위치: ','').replace('평문 위치:',''):'없음';
+ $('mPlBox').classList.toggle('w',!!step.x);
+ zones.classList.toggle('all',all);
+ for(var ci=0;ci<comps.length;ci++){var b=comps[ci],on=w.indexOf(b.getAttribute('data-c'))>=0;b.classList.toggle('on',on);b.classList.toggle('dim',!on);}
+ for(var li=0;li<linked.length;li++){var el=linked[li],ids=(el.getAttribute('data-e')||'').split(' '),act=false;for(var k=0;k<ids.length;k++){var e=EM[ids[k]];if(e&&w.indexOf(e[1])>=0&&w.indexOf(e[2])>=0){act=true;break;}}el.classList.toggle('dim',!act);if(el.classList.contains('dot'))el.style.display=act?'':'none';}
+ $('prev').disabled=st===0;
+ $('next').textContent=st===n-1?'처음부터 ↺':'다음: '+steps[st+1].n+' →';
+}
+function go(d){var n=S[sc].steps.length;st=d>0?(st<n-1?st+1:0):Math.max(0,st-1);render();}
+if($('prev'))$('prev').onclick=function(){stop();go(-1);};
+if($('next'))$('next').onclick=function(){stop();go(1);};
+
+var PLAY='<svg viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z"/></svg>자동 재생',PAUSE='<svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg>멈춤';
+function stop(){clearInterval(timer);timer=null;if($('play')){$('play').setAttribute('aria-pressed','false');$('play').innerHTML=PLAY;}}
+function play(){
+ if(!$('play'))return;
+ if(timer){stop();return;}
+ if(st===S[sc].steps.length-1){st=0;render();}
+ timer=setInterval(function(){if(st<S[sc].steps.length-1){st++;render();}else{stop();}},3600);
+ $('play').setAttribute('aria-pressed','true');$('play').innerHTML=PAUSE;
+}
+if($('play'))$('play').onclick=play;
+if($('replay'))$('replay').onclick=function(){stop();st=0;render();play();};
+document.addEventListener('keydown',function(ev){
+ var t=ev.target;
+ if(t&&t.closest&&t.closest('input,textarea,select'))return;
+ if(viewE&&!viewE.hidden)return;
+ if(ev.key==='ArrowRight'){stop();go(1);}
+ else if(ev.key==='ArrowLeft'){stop();go(-1);}
+ else if(ev.key==='r'||ev.key==='R'){if(!ev.metaKey&&!ev.ctrlKey&&$('replay'))$('replay').click();}
+ else if(ev.key===' '&&!(t&&t.closest&&t.closest('button,a,[role=button]'))){ev.preventDefault();play();}
+});
+
+/* 움직이는 점 */
+var dots=Array.prototype.slice.call(svg.querySelectorAll('.dot')).map(function(el){return {el:el,p:$('dgp-'+el.getAttribute('data-e')),dir:+el.getAttribute('data-dir'),ph:+el.getAttribute('data-ph')};});
+var rm=(window.matchMedia?window.matchMedia('(prefers-reduced-motion: reduce)'):{matches:false});
+var vis=true;
+if(window.IntersectionObserver){var dotObs=new IntersectionObserver(function(es){vis=es[0].isIntersecting;});dotObs.observe(svg);}
+function tick(ts){
+ if(vis&&!rm.matches){for(var i=0;i<dots.length;i++){var d=dots[i];if(d.el.style.display==='none'||!d.p)continue;
+  var L=d.p.getTotalLength(),f=(ts/2600+d.ph)%1,o=Math.min(1,f*5,(1-f)*5);if(d.dir<0)f=1-f;
+  var q=d.p.getPointAtLength(L*f);d.el.setAttribute('cx',q.x.toFixed(1));d.el.setAttribute('cy',q.y.toFixed(1));d.el.setAttribute('opacity',o.toFixed(2));}}
+ if(window.requestAnimationFrame)requestAnimationFrame(tick);
+}
+if(window.requestAnimationFrame)requestAnimationFrame(tick);
+
+/* ---------- 비용 계산기 ---------- */
+var PAT='A';
+var P={AG:{cpu:0.0895,mem:0.00945,vcpu:2,gb:4},SON:{in:2,out:10,cache:0.10},HAI:{in:0.10,out:0.50,cache:0.10},PL_H:0.01,PL_GB:0.01,HOURS:730,GUARD:0.10,KMS:1};
+var PRESETS={
+ std:{pat:'A',sessions:10000,mins:10,wait:80,inTok:60000,outTok:3000,cache:80,haiku:70,pii:500,az:2,region:false,pl:true},
+ bex:{pat:'B',sessions:10000,mins:10,wait:80,inTok:60000,outTok:3000,cache:80,haiku:70,pii:500,az:2,region:false,pl:true},
+ poc:{pat:'B',sessions:1000,mins:5,wait:80,inTok:30000,outTok:1500,cache:60,haiku:80,pii:200,az:2,region:false,pl:true},
+ bulk:{pat:'B',sessions:50000,mins:8,wait:85,inTok:50000,outTok:2500,cache:85,haiku:80,pii:300,az:2,region:false,pl:true}
+};
+function setPat(p){
+ PAT=p;
+ var bs=document.querySelectorAll('#c-pats button');
+ for(var i=0;i<bs.length;i++)bs[i].setAttribute('aria-pressed',bs[i].getAttribute('data-pat')===p?'true':'false');
+}
+function setPresetButtons(id){
+ var bs=document.querySelectorAll('#c-presets button');
+ for(var i=0;i<bs.length;i++)bs[i].setAttribute('aria-pressed',bs[i].getAttribute('data-preset')===id?'true':'false');
+}
+function applyPreset(id){
+ var q=PRESETS[id];if(!q)return;
+ setPat(q.pat);
+ $('c-sessions').value=q.sessions; $('c-mins').value=q.mins; $('c-wait').value=q.wait;
+ $('c-in').value=q.inTok; $('c-out').value=q.outTok; $('c-cache').value=q.cache;
+ $('c-haiku').value=q.haiku; $('c-pii').value=q.pii; $('c-az').value=q.az;
+ $('c-region').checked=q.region; $('c-pl').checked=q.pl;
+ setPresetButtons(id);
+ calc();
+}
+function calc(){
+ if(!$('c-sessions'))return;
+ var sessions=+$('c-sessions').value;
+ var mins=+$('c-mins').value;
+ var wait=+$('c-wait').value;
+ var inTok=+$('c-in').value;
+ var outTok=+$('c-out').value;
+ var cachePct=+$('c-cache').value;
+ var haikuPct=+$('c-haiku').value;
+ var piiChars=+$('c-pii').value;
+ var az=+$('c-az').value;
+ var region=!!($('c-region')&&$('c-region').checked);
+ var usePl=!!($('c-pl')&&$('c-pl').checked);
+ $('c-sessions-v').textContent=fmtNum(sessions)+'건';
+ $('c-mins-v').textContent=mins+'분';
+ $('c-wait-v').textContent=wait+'%';
+ $('c-in-v').textContent=fmtIntTok(inTok);
+ $('c-out-v').textContent=fmtIntTok(outTok);
+ $('c-cache-v').textContent=cachePct+'%';
+ $('c-haiku-v').textContent='Haiku '+haikuPct+'% · Sonnet '+(100-haikuPct)+'%';
+ $('c-pii-v').textContent=fmtNum(piiChars)+'자';
+ $('c-az-v').textContent=az+' AZ';
+ var durH=mins/60;
+ var active=Math.max(0,1-wait/100);
+ var cpuS=active*durH*P.AG.vcpu*P.AG.cpu;
+ var memS=durH*P.AG.gb*P.AG.mem;
+ var browseS=cpuS+memS;
+ var browserMonthly=(PAT==='B')?browseS*sessions:0;
+ var cacheR=cachePct/100, cachedIn=inTok*cacheR, uncachedIn=inTok-cachedIn;
+ var hS=haikuPct/100, sS=1-hS, mult=region?1.1:1;
+ var haikuS=(inTok/1e6*P.HAI.in+outTok/1e6*P.HAI.out)*hS;
+ var sonnetS=((uncachedIn/1e6*P.SON.in)+(cachedIn/1e6*P.SON.cache)+(outTok/1e6*P.SON.out))*sS;
+ var haikuM=haikuS*sessions*mult;
+ var sonnetM=sonnetS*sessions*mult;
+ var llmM=haikuM+sonnetM;
+ var cacheSave=((cachedIn/1e6)*(P.SON.in-P.SON.cache)*sS)*sessions*mult;
+ var gbM=sessions*((inTok+outTok)*4/1e9);
+ var plM=usePl?(P.PL_H*az*P.HOURS+P.PL_GB*gbM):0;
+ var guardM=(piiChars/1000*P.GUARD)*sessions;
+ var kmsM=P.KMS;
+ var total=browserMonthly+llmM+plM+guardM+kmsM;
+ $('c-total').textContent=fmtMoney(total);
+ $('c-persession').textContent=sessions>0?fmtMoney(total/sessions):'—';
+ $('c-perhour').textContent=(sessions>0&&durH>0)?fmtMoney(total/(sessions*durH)):'—';
+ $('c-monthn').textContent=fmtNum(sessions)+'건';
+ var cells=document.querySelectorAll('#c-break [data-c]');
+ var vals={browser:browserMonthly,haiku:haikuM,sonnet:sonnetM,pl:plM,guard:guardM,kms:kmsM,total:total};
+ for(var i=0;i<cells.length;i++){
+  var cell=cells[i],k=cell.getAttribute('data-c');
+  if(k==='browser'&&PAT==='A')cell.textContent='$0.00 (EKS 별도)';
+  else if(vals[k]!=null)cell.textContent=fmtMoney(vals[k]);
+ }
+ var parts=[];
+ if(PAT==='A')parts.push('<b>Pattern A</b>: 합계는 Bedrock 계층(LLM·PrivateLink·Guardrails·KMS) 비용입니다. 기존 EKS 워커·NLB·coturn 비용은 별도입니다.');
+ else parts.push('<b>Pattern B</b>: AgentCore Browser 컴퓨트가 포함되었습니다 — 현재 설정 <b>'+fmtMoney(browseS)+'/세션</b> ('+fmtMoney(durH>0?browseS/durH:0)+'/h 상당), I/O 대기 중 CPU 0원.');
+ if(PAT==='B'&&sessions>0)parts.push('브라우저 컴퓨트 월 <b>'+fmtMoney(browserMonthly)+'</b> · 전체의 <b>'+(total>0?Math.round(browserMonthly/total*100):0)+'%</b>');
+ if(guardM>0&&total>0&&guardM/total>=0.25)parts.push('Guardrails PII 필터가 전체의 <b>'+Math.round(guardM/total*100)+'%</b>를 차지합니다. 정규식·금칙어 필터는 무료이므로 PII 필터는 꼭 필요한 구간(요약·마스킹된 일부)에만 적용하세요.');
+ if(cacheSave>0.0001)parts.push('Sonnet 프롬프트 캐시로 월 약 <b>'+fmtMoney(cacheSave)+'</b> 절감(캐시 읽기 $0.10/1M 기준)했습니다.');
+ if(region)parts.push('리전 내 고정 라우팅 <b>+10%</b>가 LLM 비용에 반영되었습니다.');
+ if(llmM>0&&total>0&&llmM/total>=0.6)parts.push('LLM 토큰 비중이 <b>'+Math.round(llmM/total*100)+'%</b>입니다. Haiku 비중·캐시 적중률·세션당 토큰 상한을 조정해 보세요.');
+ $('c-note').innerHTML=parts.join(' ');
+}
+(function initCalc(){
+ if(!$('c-sessions'))return;
+ var rangeIds=['c-sessions','c-mins','c-wait','c-in','c-out','c-cache','c-haiku','c-pii','c-az'];
+ for(var i=0;i<rangeIds.length;i++){var el=$(rangeIds[i]);if(el&&el.addEventListener)el.addEventListener('input',function(){setPresetButtons('');calc();});}
+ var cks=['c-region','c-pl'];
+ for(var j=0;j<cks.length;j++){var ck=$(cks[j]);if(ck&&ck.addEventListener)ck.addEventListener('change',function(){calc();});}
+ var pbs=document.querySelectorAll('#c-pats button');
+ for(var a=0;a<pbs.length;a++){(function(b){b.addEventListener('click',function(){setPat(b.getAttribute('data-pat'));setPresetButtons(b.getAttribute('data-pat')==='A'?'std':'bex');calc();});})(pbs[a]);}
+ var rbs=document.querySelectorAll('#c-presets button');
+ for(var k=0;k<rbs.length;k++){(function(b){b.addEventListener('click',function(){applyPreset(b.getAttribute('data-preset'));});})(rbs[k]);}
+ setPat('A');calc();
+})();
+
+/* ---------- ELI5 비밀번호 여행 ---------- */
+var TRIP=[
+ {emo:'🤖',t:'1. AI는 비밀번호를 몰라요',p:'AI는 “비밀번호 칸 [e21]에 로그인 비밀번호를 넣어 줘”라는 지시만 만들어요. Bedrock으로 가는 글에는 실제 비밀번호 대신 <b>{{SECRET_PASSWORD}}</b>라고 적힌 쪽지만 들어가요.'},
+ {emo:'🪪',t:'2. 금고가 신분증을 보여 줘요',p:'금고(Nitro Enclave)가 “나는 진짜 우리 금고다”라는 <b>증명서(PCR0·PCR8)</b>를 내밀어요. KMS가 증명서를 보고 키 정책과 맞을 때만 열쇠를 빌려 줘요. 다르면 문이 안 열려요.'},
+ {emo:'🗝️',t:'3. 금고에서 브라우저로 바로',p:'열린 비밀번호는 브라우저의 비밀번호 칸에 <b>바로</b> 들어가요. 중간에 AI도, 로그도, 프롬프트 캐시도 거치지 않아요. 쓰고 나면 금고 메모리에서 바로 지워요.'},
+ {emo:'🙈',t:'4. 남는 건 가림막뿐',p:'화면 요약·녹화·AI 대화에는 <b>••••</b>만 남아요. 로그인하는 동안에는 <b>카메라(세션 녹화)를 꺼요</b>. 나중에 지우는 게 아니라 처음부터 저장하지 않아요.'}
+];
+var tripCur=0;
+function renderTrip(i){
+ tripCur=((i%TRIP.length)+TRIP.length)%TRIP.length;
+ var box=$('etrip-box'),tabsEl=$('etrip-tabs');
+ if(!box||!tabsEl)return;
+ tabsEl.innerHTML=TRIP.map(function(x,idx){return '<button type="button" data-ti="'+idx+'" aria-pressed="'+(idx===tripCur?'true':'false')+'">'+(idx+1)+'단계</button>';}).join('');
+ var x=TRIP[tripCur];
+ box.innerHTML='<h4>'+x.emo+' '+x.t+'</h4><p>'+x.p+'</p>';
+}
+if($('etrip-tabs')){
+ $('etrip-tabs').addEventListener('click',function(ev){var b=ev.target&&ev.target.closest?ev.target.closest('button'):null;if(!b)return;renderTrip(+b.getAttribute('data-ti'));});
+ $('etrip-prev').onclick=function(){renderTrip(tripCur-1);};
+ $('etrip-next').onclick=function(){renderTrip(tripCur+1);};
+}
+
+/* ---------- 체크리스트 저장 ---------- */
+var CK_KEY='rb-bedrock-check-v1';
+var ckInputs=document.querySelectorAll('.ck input[data-ck]');
+var ckState={};
+try{ckState=JSON.parse(localStorage.getItem(CK_KEY)||'{}')||{};}catch(err){ckState={};}
+function saveCk(){try{localStorage.setItem(CK_KEY,JSON.stringify(ckState));}catch(err){}}
+function updateCkCount(){
+ var done=0,total=ckInputs.length;
+ for(var i=0;i<ckInputs.length;i++){
+  var inp=ckInputs[i],id=inp.getAttribute('data-ck'),on=!!inp.checked;
+  if(on){done++;ckState[id]=true;}else{delete ckState[id];}
+  var lab=inp.parentNode||inp.parentElement;
+  if(lab&&lab.classList)lab.classList.toggle('done',on);
+ }
+ if($('ck-count'))$('ck-count').textContent=done+' / '+total+' 완료';
+ saveCk();
+}
+for(var ci=0;ci<ckInputs.length;ci++){(function(inp){
+ var id=inp.getAttribute('data-ck');if(ckState[id])inp.checked=true;
+ inp.addEventListener('change',updateCkCount);
+})(ckInputs[ci]);}
+if(ckInputs.length)updateCkCount();
+
+/* ---------- 목차 현재 위치 ---------- */
+var navLinks=Array.prototype.slice.call(document.querySelectorAll('.toc a,.tnav a'));
+function setNavCurrent(viewEl){
+ var first=viewEl?viewEl.querySelector('.toc a'):null;
+ var target=first?first.getAttribute('href'):'';
+ for(var i=0;i<navLinks.length;i++){navLinks[i].setAttribute('aria-current',navLinks[i].getAttribute('href')===target?'true':'false');}
+}
+if(window.IntersectionObserver){
+ var secObs=new IntersectionObserver(function(es){
+  for(var i=0;i<es.length;i++){
+   if(es[i].isIntersecting){
+    var id=es[i].target.id;
+    for(var j=0;j<navLinks.length;j++){navLinks[j].setAttribute('aria-current',navLinks[j].getAttribute('href')==='#'+id?'true':'false');}
+   }
+  }
+ },{rootMargin:'-25% 0px -65% 0px'});
+ var secs=document.querySelectorAll('#view-detail section[id], #view-eli5 section[id], #flow');
+ for(var si=0;si<secs.length;si++)secObs.observe(secs[si]);
+}
+
+/* ---------- 초기화 ---------- */
+stop();
+pick(sel);
+render();
+renderTrip(0);
+calc();
+var savedView=null;
+try{savedView=localStorage.getItem(VIEW_KEY);}catch(err){}
+var hv='';
+try{hv=location.hash||'';}catch(err){}
+if(hv.indexOf('#e-')===0||hv==='#e-hero')savedView='eli5';
+else if(hv&&hv.length>1)savedView='detail';
+setView(savedView==='eli5'?'eli5':'detail',false,true);
+if(hv&&hv.length>1){try{var ht=$(hv.slice(1));if(ht&&ht.scrollIntoView)ht.scrollIntoView();}catch(err){}}
+})();
+</script>
+</body>
+</html>

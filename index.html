@@ -1331,7 +1331,11 @@ function makeDiagram(cfg){
   var pls=svg.querySelectorAll('.pill');
   for(var k=0;k<pls.length;k++){
    var p=pls[k],pt=p.querySelector('.pn'),pw=tw(pt,15)+28,py=p.getAttribute('data-side')==='t'?-78:46,rs=p.querySelectorAll('rect');
-   for(var n=0;n<rs.length;n++){var rr=rs[n],sh=rr.classList.contains('psh');rr.setAttribute('x',(-pw/2+(sh?2:0)).toFixed(1));rr.setAttribute('y',(py+(sh?2.5:0)).toFixed(1));rr.setAttribute('width',pw.toFixed(1));}
+   var pg=p.parentNode,tm=pg&&pg.getAttribute?/translate\(\s*(-?[\d.]+)/.exec(pg.getAttribute('transform')||''):null,ntx=tm?parseFloat(tm[1]):0,px=-pw/2;
+   if(ntx+px<18)px=18-ntx;
+   if(ntx+px+pw>922)px=922-ntx-pw;
+   for(var n=0;n<rs.length;n++){var rr=rs[n],sh=rr.classList.contains('psh');rr.setAttribute('x',(px+(sh?2:0)).toFixed(1));rr.setAttribute('y',(py+(sh?2.5:0)).toFixed(1));rr.setAttribute('width',pw.toFixed(1));}
+   pt.setAttribute('x',(px+pw/2).toFixed(1));
    pt.setAttribute('y',py+20);
   }
  }
@@ -1340,7 +1344,7 @@ function makeDiagram(cfg){
 
 /* ---------- 패턴 A 데이터 ---------- */
 var ND_A={
- phone:['폰 앱 (사용자 · 복호화 키)','원격 화면 · 승인 · 복호화 키 보관소','dev','phone',100,122,'b'],
+ phone:['폰 앱 (사용자 · 복호화 키)','원격 화면 · 승인 · 복호화 키 보관소','dev','phone',132,122,'b'],
  stream:['NLB + coturn · WebRTC','스트림 게이트웨이 · 세션 진입 · 티켓','op','gw',365,122,'b'],
  cache:['ElastiCache','세션 상태 · 티켓 · 저장소 암호화','in','store',185,762,'b'],
  llmgw:['LLM 게이트웨이','요청 분류 · 자리표시자 · 비용 태그','op','llm',100,610,'b'],
@@ -1359,7 +1363,7 @@ var ED_A=[
  ['eg_web','egress','web',2,'국내 ISP 고정 IP',{}],
  ['w_e','worker','enclave',1,'주입 참조 전달',{ly:342}],
  ['e_w','enclave','worker',1,'입력칸 직접 주입',{sec:1,off:16,ly:380}],
- ['ph_e','phone','enclave',2,'복호화 키 직접 전달(승인 시)',{sec:1,d:'M100 164L100 524L345 524L345 410',lx:222,ly:528}],
+ ['ph_e','phone','enclave',2,'복호화 키 직접 전달(승인 시)',{sec:1,d:'M132 164L132 524L345 524L345 410',lx:238,ly:528}],
  ['w_l','worker','llmgw',1,'가림 요약 · 자리표시자',{lx:215,ly:480}],
  ['l_w','llmgw','worker',1,'행동 제안',{dot:'res',off:20,lx:100,ly:554}],
  ['l_g','llmgw','guard',2,'프롬프트 검사',{}],
@@ -1471,10 +1475,10 @@ var S_A={
 
 /* ---------- 패턴 B 데이터 ---------- */
 var ND_B={
- phone:['폰 앱 (사용자 · 복호화 키)','원격 화면 · 승인 · 복호화 키 보관소','dev','phone',100,122,'b'],
- gw:['백엔드 · LLM 게이트웨이','세션 시작·티켓 · 자리표시자 · 검증','op','llm',100,608,'b'],
+ phone:['폰 앱 (사용자 · 복호화 키)','원격 화면 · 승인 · 복호화 키 보관소','dev','phone',132,122,'b'],
+ gw:['백엔드 · LLM 게이트웨이','세션 시작·티켓 · 자리표시자 · 검증','op','llm',132,608,'b'],
  liveview:['Live View 중계 (WebSocket)','443 WebSocket · 티켓 · 승인','op','gw',420,122,'b'],
- guard:['Bedrock Guardrails','PII 마스킹 · 정규식 필터','in','shield',320,608,'b'],
+ guard:['Bedrock Guardrails','PII 마스킹 · 정규식 필터','in','shield',348,608,'b'],
  bedrock:['Amazon Bedrock','Claude Sonnet/Haiku 5.5','in','bed',560,608,'b'],
  agentcore:['AgentCore Browser','서울 VPC · 3AZ 사설 서브넷 · 세션 격리','in','pod',200,362,'b'],
  nat:['NAT Gateway (3AZ)','공용 인터넷 egress · 필수','in','gw',470,362,'b'],
@@ -1491,7 +1495,7 @@ var ED_B=[
  ['gw_g','gw','guard',2,'프롬프트 검사',{}],
  ['g_b','guard','bedrock',2,'PrivateLink',{}],
  ['b_s','bedrock','s3',1,'호출 로그',{lx:560,ly:696}],
- ['ph_ag','phone','agentcore',2,'복호화 키 직접 전달(승인 시)',{sec:1,d:'M64 140L64 424L200 424L200 394',lx:128,ly:428}]
+ ['ph_ag','phone','agentcore',2,'복호화 키 직접 전달(승인 시)',{sec:1,d:'M96 140L96 424L200 424L200 394',lx:128,ly:428}]
 ];
 var CFG_B={ns:'B',svgId:'dgB',mlId:'mlB',zonesId:'zonesB',ND:ND_B,ED:ED_B,
  lanes:['사람 쪽 · 폰 앱 · Live View 화면 · 승인','실행 계층 · Pattern B (AgentCore Browser 서울 VPC 모드)','Bedrock · 보안 · 저장 (서울 리전)']};

@@ -1950,6 +1950,7 @@ var ED_C=[
 ];
 var CFG_C={ns:'C',svgId:'dgC',mlId:'mlC',zonesId:'zonesC',ND:ND_C,ED:ED_C,
  zoneLabel:'직접 운영 · 외부 LLM API · AWS 관리형은 S3만',
+ zoneNames:{'in':'AWS 관리형(S3)'},
  legendNote:'초록=사용자 · 파랑=직접 운영 · 보라=보안 · 노랑=사이트 · 주황=외부 LLM API · 청록=AWS 관리형(S3)',
  lanes:['사람 쪽 · 폰 앱 · 화면 · 승인','실행 계층 · Pattern C (EC2 Kubernetes · Nitro Enclave · WebRTC)','직접 운영 · 외부 LLM API · S3 저장']};
 
@@ -2070,7 +2071,7 @@ function initPatternView(cfg){
  var sc=Object.keys(S)[0],st=0,sel=null,timer=null;
  function showDetail(c){
   var d=DET[c];if(!d)return;
-  $(ids.det).innerHTML='<div class="dhead"><span class="zchip '+ZC[d.z]+'">'+ZN[d.z]+'</span><h3>'+d.t+'</h3><p class="dsub">'+d.s+'</p></div>'+d.r.map(function(row){return '<div class="dr"><b>'+row[0]+'</b><span>'+row[1]+'</span></div>';}).join('');
+  $(ids.det).innerHTML='<div class="dhead"><span class="zchip '+ZC[d.z]+'">'+((cfg.diagram&&cfg.diagram.zoneNames&&cfg.diagram.zoneNames[d.z])||ZN[d.z])+'</span><h3>'+d.t+'</h3><p class="dsub">'+d.s+'</p></div>'+d.r.map(function(row){return '<div class="dr"><b>'+row[0]+'</b><span>'+row[1]+'</span></div>';}).join('');
  }
  function pick(c){
   sel=c;
